@@ -1,0 +1,239 @@
+"""
+DEB App Data Access Objects - Dual Mode Support
+
+Supports two modes via environment variable USE_DB_UTILITY:
+- Django ORM Mode (USE_DB_UTILITY=false) - Uses Django models
+- DBUtility Mode (USE_DB_UTILITY=true) - Uses raw SQL
+
+Configuration:
+    .env file:
+        USE_DB_UTILITY=false  # Django ORM (default, development)
+        USE_DB_UTILITY=true   # Raw SQL (production, performance)
+"""
+
+import os
+from django.db.models import F
+
+from backend.apps.mainsite.models import article_model
+News = article_model.News
+Ebook = article_model.Ebook
+from backend.apps.deb.constants import DEB_TYPE_DICT
+
+# Check environment variable
+USE_DB_UTILITY = os.getenv("USE_DB_UTILITY", "false").lower() == "true"
+
+if USE_DB_UTILITY:
+    # Import DEB-specific DBUtility from consumer helper
+    from backend.consumers.helper.deb_db_utility import DebDBUtility
+    
+    # Initialize singleton instance
+    _deb_db_utility = DebDBUtility(db_name="slave")
+
+
+class DebNewsDao:
+    """
+    Data Access Object for DEB News operations.
+    """
+    
+    @staticmethod
+    def get_news_by_category_ids(category_ids, limit=None):
+        """
+        Get news queryset by category IDs.
+        
+        Mode-aware: Uses ORM or DBUtility based on config.
+        """
+        if USE_DB_UTILITY:
+            # DBUtility Mode - Raw SQL
+            return _deb_db_utility.get_news_by_category_ids(
+                category_ids, 
+                limit
+            )
+        
+        # Django ORM Mode
+        qs = News.objects.filter(
+            category_relation_id__in=category_ids,
+            type='news_domain',
+            newsletter_status=True,
+            language_id=44,
+            status='published'
+        ).exclude(
+            is_deb_interview=True
+        ).order_by(
+            F('newsletter_weight').asc(nulls_last=True), '-published'
+        ).values(
+            'id', 'title', 'slug', 'image', 'author_name', 'sub_heading', 'read_time'
+        )
+        
+        if limit:
+            return list(qs[:limit])
+        return list(qs)
+    
+    @staticmethod
+    def get_interviews(limit=None):
+        """
+        Get DEB interview news.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.get_interviews(limit)
+        
+        # Django ORM Mode
+        qs = News.objects.filter(
+            type='news_domain',
+            newsletter_status=True,
+            language_id=44,
+            status='published',
+            is_deb_interview=True
+        ).order_by('-published').values(
+            'id', 'title', 'slug', 'image', 'author_name', 'sub_heading', 'read_time'
+        )
+        
+        if limit:
+            return list(qs[:limit])
+        return list(qs)
+    
+    @staticmethod
+    def get_news_by_slug(slug):
+        """
+        Get single news detail by slug.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.get_news_by_slug(slug)
+        
+        # Django ORM Mode
+        return News.objects.filter(
+            slug=slug,
+            type='news_domain',
+            newsletter_status=True,
+            language_id=44,
+            status='published'
+        ).values(
+            'id', 'title', 'story', 'caption', 'category_relation_id',
+            'author_name', 'image', 'sub_heading', 'read_time',
+            'is_deb_interview', 'video_url', 'video_caption'
+        ).first()
+    
+    @staticmethod
+    def get_hero_and_quick_round_news(limit=5):
+        """
+        Get news for hero section and quick round.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.get_hero_and_quick_round_news(limit)
+        
+        # Django ORM Mode
+        return list(News.objects.filter(
+            type='news_domain',
+            newsletter_status=True,
+            language_id=44,
+            status='published'
+        ).values(
+            'id', 'title', 'slug', 'caption', 'author_name',
+            'image', 'sub_heading', 'read_time'
+        )[:limit])
+    
+    @staticmethod
+    def has_news_for_category_ids(category_ids):
+        """
+        Check if any news exists for given category IDs.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.has_news_for_category_ids(category_ids)
+        
+        # Django ORM Mode
+        return News.objects.filter(
+            category_relation_id__in=category_ids,
+            type='news_domain',
+            newsletter_status=True,
+            language_id=44,
+            status='published'
+        ).exclude(
+            is_deb_interview=True
+        ).exists()
+    
+    @staticmethod
+    def has_interviews():
+        """
+        Check if any DEB interviews exist.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.has_interviews()
+        
+        # Django ORM Mode
+        return News.objects.filter(
+            type='news_domain',
+            newsletter_status=True,
+            language_id=44,
+            status='published',
+            is_deb_interview=True
+        ).exists()
+    
+    @staticmethod
+    def get_news_category_ids():
+        """
+        Get all category IDs that have news.
+        """
+        # Get all possible category IDs from constants
+        all_category_ids = {
+            cid
+            for item in DEB_TYPE_DICT.values()
+            for cid in item["category_relation_id"]
+        }
+        
+        if USE_DB_UTILITY:
+            return _deb_db_utility.get_news_category_ids(all_category_ids)
+        
+        # Django ORM Mode
+        return set(
+            News.objects.filter(
+                category_relation_id__in=all_category_ids,
+                type='news_domain',
+                newsletter_status=True,
+                language_id=44,
+                status='published'
+            ).exclude(
+                is_deb_interview=True
+            ).values_list("category_relation_id", flat=True)
+        )
+
+
+class DebEbookDao:
+    """
+    Data Access Object for DEB Reports/Ebooks.
+    """
+    
+    @staticmethod
+    def get_reports(limit=None):
+        """
+        Get DEB reports.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.get_reports(limit)
+        
+        # Django ORM Mode
+        qs = Ebook.objects.filter(
+            status="Published",
+            language_id=44,
+            is_deb_report=True,
+        ).values(
+            "id", "title", "description", "image_upload",
+            "pdf_upload", "no_of_pages", "key_takeaways", "updated"
+        )
+        
+        if limit:
+            return list(qs[:limit])
+        return list(qs)
+    
+    @staticmethod
+    def has_reports():
+        """
+        Check if any DEB reports exist.
+        """
+        if USE_DB_UTILITY:
+            return _deb_db_utility.has_reports()
+        
+        # Django ORM Mode
+        return Ebook.objects.filter(
+            status='Published',
+            language_id=44,
+            is_deb_report=True
+        ).exists()
