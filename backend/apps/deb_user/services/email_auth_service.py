@@ -1,0 +1,48 @@
+from django.utils import timezone
+
+from backend.apps.deb_user.models.deb_user_model import DebUser
+from backend.apps.deb_user.services.account_service import AccountService
+from backend.apps.deb_user.utils.jwt_utils import generate_tokens
+
+
+class EmailAuthService:
+
+    def __init__(self, email: str):
+        self.email = email
+        self.account_service = AccountService(email)
+
+    def signup(self, full_name, organization, verification_status, source=None, source_url=None):
+        user = DebUser.objects.create(
+        email=self.email,
+        full_name=full_name,
+        organization=organization,
+        login_mode="email",
+        auth_verification_status=verification_status,
+        source=source,
+        source_url=source_url,
+        created_by=0,
+        updated_by=0,
+        created_at=timezone.now(),
+        updated_at=timezone.now(),
+    )
+
+        return user
+
+    def login(self):
+        user = self.account_service.get()  
+
+        user.last_login = timezone.now()
+        user.save(update_fields=["last_login"])
+
+        access_token, refresh_token = generate_tokens(user, months=6)
+        return access_token, refresh_token, user.id
+    
+    
+    def update_verification_status(self, verification_status):
+        user = self.account_service.get()
+
+        user.auth_verification_status = verification_status
+        user.updated_at = timezone.now()
+        user.save(update_fields=["auth_verification_status", "updated_at"])
+
+        return user.id
