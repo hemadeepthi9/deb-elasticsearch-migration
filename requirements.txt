@@ -19,6 +19,7 @@ newrelic==8.8.0
 parso==0.8.3
 pexpect==4.8.0
 pickleshare==0.7.5
+celery==5.5.3
 prompt-toolkit==3.0.38
 ptyprocess==0.7.0
 pure-eval==0.2.2
