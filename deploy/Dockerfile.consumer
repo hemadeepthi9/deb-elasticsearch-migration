@@ -1,0 +1,27 @@
+# Need to check
+
+FROM public.ecr.aws/careers360/cnext-backend-base:arm64
+
+ENV PYTHONUNBUFFERED 1
+
+USER root
+
+RUN  apt-get update -y && \
+     apt-get install -y gcc-x86-64-linux-gnu g++ libc6-dev unixodbc-dev linux-headers-generic make openssh-client  && \
+     apt-get install -y wget && \
+     apt-get install -y curl && \
+     apt-get install -y vim && \
+     apt-get install -y awscli && \
+     apt-get install -y default-libmysqlclient-dev
+# Configure project
+WORKDIR /home/ubuntu/main/cnext-backend-deb
+COPY consumer_requirements.txt /home/ubuntu/main/cnext-backend-deb/consumer_requirements.txt
+RUN pip3 install -r consumer_requirements.txt
+
+#test
+
+COPY . /home/ubuntu/main/cnext-backend-deb
+
+ENV PYTHONPATH "${PYTHONPATH}:/backend"
+
+CMD ["python3", "backend/consumers/start_consumer.py"]
