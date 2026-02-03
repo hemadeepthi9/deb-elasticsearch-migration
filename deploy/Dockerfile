@@ -16,4 +16,4 @@ RUN pip3 install -r requirements.txt
 
 COPY . /home/ubuntu/main/cnext-backend-deb
 EXPOSE 8080
-ENTRYPOINT bash ./run.bash
+ENTRYPOINT bash ./deploy/run.bash
