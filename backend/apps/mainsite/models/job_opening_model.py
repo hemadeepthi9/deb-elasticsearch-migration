@@ -1,5 +1,5 @@
 from django.db import models
-from django.utils import timezone
+# from django.utils import timezone
 from froala_editor.fields import FroalaField
 from versatileimagefield.fields import VersatileImageField
 
@@ -36,9 +36,9 @@ class Company(models.Model):
     remark = FroalaField(max_length=1000, null=True, blank=True,
                            options={'toolbarButtons': ['bold', 'insertTable', 'formatUL', 'insertLink'],
                                     'quickInsertButtons': ['table', 'ul'], 'charCounterMax': 10000000})
-    created = models.DateTimeField(default=timezone.now)
+    created = models.DateTimeField()
     created_by = models.IntegerField(null=False, blank=False)
-    updated = models.DateTimeField(default=timezone.now)
+    updated = models.DateTimeField()
     updated_by = models.IntegerField(null=False, blank=False)
 
     class Meta:
@@ -79,6 +79,25 @@ class CareerWorkAttributeMaster(models.Model):
         verbose_name = 'CareerWorkAttributeMaster'
         verbose_name_plural = 'CareerWorkAttributeMaster'
 
+class Location(models.Model):
+    city_id = models.IntegerField(null=True, blank=True)
+    state_id = models.IntegerField(null=True, blank=True)
+    country_id = models.IntegerField(null=True, blank=True)
+    place_id = models.CharField(max_length=255, null=True, blank=True)
+    loc_string = models.CharField(max_length=255, null=True, blank=True)
+    lat = models.FloatField(max_length=255, null=True, blank=True)
+    lng = models.FloatField(max_length=255, null=True, blank=True)
+    from_google = models.BooleanField(null=False, blank=True)
+    created = models.DateTimeField(null=False, blank=True)
+    created_by = models.IntegerField(null=True, blank=True)
+    updated = models.DateTimeField(null=False, blank=True)
+    updated_by = models.IntegerField(null=True, blank=True)
+    status = models.CharField(max_length=255, null=True, blank=True)
+    sa_status = models.IntegerField(default=0,null=True, blank=True)
+
+    class Meta:
+        db_table = 'location'
+        managed = False
 
 class DEBJobOpening(models.Model):
 
@@ -107,7 +126,7 @@ class DEBJobOpening(models.Model):
     company = models.ForeignKey(Company, null=True, blank=True, on_delete=models.SET_NULL)
     job_profile = models.ForeignKey(Jobs, null=True, blank=True, on_delete=models.SET_NULL)
     designation = models.ForeignKey(CareerWorkAttributeMaster, null=True, blank=True, on_delete=models.SET_NULL)
-    location_id = models.IntegerField(null=True, blank=True)     
+    location = models.ForeignKey(Location, null=True, blank=True, on_delete=models.SET_NULL)     
     job_type = models.IntegerField(choices=JOB_TYPE_CHOICES, null=True,blank=True)
     post_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
@@ -127,4 +146,5 @@ class DEBJobOpening(models.Model):
 
     class Meta:
         db_table = "deb_job_opening"
+
 
