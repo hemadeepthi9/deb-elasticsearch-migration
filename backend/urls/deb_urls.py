@@ -4,6 +4,7 @@ DEB App URL Configuration
 
 from django.urls import path
 from backend.apps.deb import controller as deb_api_views
+from backend.apps.deb_jobs import controller as deb_jobs_api_views
 
 
 urlpatterns = [
@@ -26,5 +27,10 @@ urlpatterns = [
         "api/<int:version>/deb/home-page",
         deb_api_views.DebHomePageAPI.as_view(),
         name="deb.home-page-api",
+    ),
+    path(
+        "api/<int:version>/deb/job-listing",
+        deb_jobs_api_views.DebJobListingAPI.as_view(),
+        name="deb.job-listing-api",
     ),
 ]
