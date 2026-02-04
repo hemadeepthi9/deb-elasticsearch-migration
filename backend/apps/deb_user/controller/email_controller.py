@@ -165,7 +165,7 @@ class EmailLoginController(APIView):
     def post(self, request,version):
         email = request.data.get("email")
         otp = request.data.get("otp")
-        subscribe = request.data.get("subscribe", False)
+        # subscribe = request.data.get("subscribe", False)
         
         
         otp_service = OTPService(email)
@@ -179,19 +179,22 @@ class EmailLoginController(APIView):
         auth_service = EmailAuthService(email)
         access, refresh, user_id = auth_service.login()
 
-        
-        if subscribe:
+        is_subscribed = SubscriptionService(user_id).is_subscribed()
+        # if subscribe:
    
-         SubscriptionService(user_id).subscribe()
-         message = "Login successful and subscribed"
-        else:
-          message = "Login successful"
+        #  SubscriptionService(user_id).subscribe()
+        #  message = "Login successful and subscribed"
+        # else:
+        #   message = "Login successful"
         
         
         response = Response(
-         {"message": message},
-         status=status.HTTP_200_OK
-         )
+            {
+                "message": "Login successful",
+                "is_subscribed": is_subscribed
+            },
+            status=status.HTTP_200_OK
+        )
         
         response.set_cookie(
             key="access",

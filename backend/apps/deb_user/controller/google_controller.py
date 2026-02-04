@@ -72,7 +72,7 @@ class GoogleLoginController(APIView):
     permission_classes = (ApiKeyPermission,)
     def post(self, request,version):
         token = request.data.get("token")
-        subscribe = request.data.get("subscribe", False)
+        # subscribe = request.data.get("subscribe", False)
 
         if not token:
             return Response({"error": "Google token required"}, status=status.HTTP_400_BAD_REQUEST)
@@ -101,20 +101,29 @@ class GoogleLoginController(APIView):
             access, refresh, user_id = service.login()
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
         
-        if subscribe:
+ 
+        is_subscribed = SubscriptionService(user_id).is_subscribed()
+        
+        # if subscribe:
    
-         SubscriptionService(user_id).subscribe()
-         message = "Login successful and subscribed"
-        else:
-          message = "Login successful"
+        #  SubscriptionService(user_id).subscribe()
+        #  message = "Login successful and subscribed"
+        # else:
+        #   message = "Login successful"
         
         
+        # response = Response(
+        #  {"message": message},
+        #  status=status.HTTP_200_OK
+        #  )
         response = Response(
-         {"message": message},
-         status=status.HTTP_200_OK
-         )
+            {
+                "message": "Login successful",
+                "is_subscribed": is_subscribed
+            },
+            status=status.HTTP_200_OK
+        )
         response.set_cookie("access", access, max_age=15552000, httponly=True, secure=True, samesite="Lax")
         response.set_cookie("refresh", refresh, max_age=15552000, httponly=True, secure=True, samesite="Lax")
         return response
