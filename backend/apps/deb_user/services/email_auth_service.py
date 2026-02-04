@@ -35,7 +35,7 @@ class EmailAuthService:
         user.save(update_fields=["last_login"])
 
         access_token, refresh_token = generate_tokens(user, months=6)
-        return access_token, refresh_token, user.email 
+        return access_token, refresh_token, user.organization,user.full_name
     
     
     def update_verification_status(self, verification_status):

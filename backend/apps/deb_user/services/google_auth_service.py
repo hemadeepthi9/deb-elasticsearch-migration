@@ -35,4 +35,4 @@ class GoogleAuthService:
         user.save(update_fields=["last_login"])
 
         access_token, refresh_token = generate_tokens(user, months=6)
-        return access_token, refresh_token
+        return access_token, refresh_token ,user.organization, user.full_name

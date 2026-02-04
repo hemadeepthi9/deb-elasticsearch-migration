@@ -177,9 +177,9 @@ class EmailLoginController(APIView):
 
         
         auth_service = EmailAuthService(email)
-        access, refresh, user_email= auth_service.login()
+        access, refresh, user_organization,full_name = auth_service.login()
 
-        is_subscribed = SubscriptionService(user_email).is_subscribed()
+        is_subscribed = SubscriptionService(email).is_subscribed()
         # if subscribe:
    
         #  SubscriptionService(user_id).subscribe()
@@ -191,7 +191,10 @@ class EmailLoginController(APIView):
         response = Response(
             {
                 "message": "Login successful",
-                "is_subscribed": is_subscribed
+                "is_subscribed": is_subscribed,
+                "user_email" : email,
+                 "user_name" : full_name,
+                 "user_organization" :user_organization
             },
             status=status.HTTP_200_OK
         )

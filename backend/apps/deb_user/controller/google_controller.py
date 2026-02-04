@@ -99,7 +99,7 @@ class GoogleLoginController(APIView):
         
         service = GoogleAuthService(email)
         try:
-            access, refresh = service.login()
+            access, refresh ,user_organization ,user_name= service.login()
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
@@ -121,7 +121,10 @@ class GoogleLoginController(APIView):
         response = Response(
             {
                 "message": "Login successful",
-                "is_subscribed": is_subscribed
+                "is_subscribed": is_subscribed,
+                "user_email" : email,
+                "user_name" : user_name,
+                "user_organization" : user_organization
             },
             status=status.HTTP_200_OK
         )
