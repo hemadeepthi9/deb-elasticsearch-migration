@@ -26,8 +26,8 @@ graph TD
 
     subgraph "Infrastructure"
         Kafka[Kafka Broker]
-        Redis[Redis Cache (DB 1)]
-        MySQL[(MySQL Database)]
+        Redis["Redis Cache (DB 1)"]
+        MySQL[("MySQL Database")]
     end
 
     %% Flows
@@ -125,20 +125,8 @@ DEB_CONSUMER_LOGGING=true
 Uses Redis DB 1 (different from news project)
 
 ### Database
-Shares `cnext_news_local` database with cnext-news project
-
-## Development
-
-```bash
 # Run Django checks
 python manage.py check
 
 # Test database connection
 python manage.py dbshell
-
-# Start shell
-python manage.py shell
-```
-
-## Port
-Default: **8001** (cnext-news uses 8000)
