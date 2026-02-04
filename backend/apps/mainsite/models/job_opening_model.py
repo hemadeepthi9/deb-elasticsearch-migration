@@ -7,17 +7,17 @@ from versatileimagefield.fields import VersatileImageField
 class Jobs(models.Model):
     id = models.AutoField(primary_key=True)
     title = models.CharField(max_length=255, null=True, blank=True)
-    salary_average = models.IntegerField(default=None, blank=True, null=True)
-    salary_starting = models.IntegerField(default=None, blank=True, null=True)
-    salary_junior_level = models.IntegerField(default=None, blank=True, null=True)
-    salary_middle_level = models.IntegerField(default=None, blank=True, null=True)
-    salary_senior_level = models.IntegerField(default=None, blank=True, null=True)
-    salary_top_level = models.IntegerField(default=None, blank=True, null=True)
+    salary_average = models.IntegerField(blank=True, null=True)
+    salary_starting = models.IntegerField(blank=True, null=True)
+    salary_junior_level = models.IntegerField(blank=True, null=True)
+    salary_middle_level = models.IntegerField(blank=True, null=True)
+    salary_senior_level = models.IntegerField(blank=True, null=True)
+    salary_top_level = models.IntegerField(blank=True, null=True)
     status = models.IntegerField(blank=True, null=True, default=0)
-    created = models.DateTimeField(default=timezone.now, blank=True)
-    updated = models.DateTimeField(default=timezone.now, blank=True)
-    created_by = models.IntegerField(default=None, blank=False, null=False)
-    updated_by = models.IntegerField(default=None, blank=False, null=False)
+    created = models.DateTimeField(blank=False, null=False)
+    updated = models.DateTimeField(blank=False, null=False)
+    created_by = models.IntegerField(blank=False, null=False)
+    updated_by = models.IntegerField(blank=False, null=False)
 
     class Meta:
         db_table = 'jobs_master'
@@ -67,10 +67,10 @@ class CareerWorkAttributeMaster(models.Model):
 
     # TODO: Define fields here
     name = models.CharField(max_length=255)
-    created = models.DateTimeField(default=timezone.now)
-    updated = models.DateTimeField(default=timezone.now)
-    created_by = models.IntegerField(default=None, blank=True, null=True)
-    updated_by = models.IntegerField(default=None, blank=True, null=True)
+    created = models.DateTimeField(blank=False, null=False)
+    updated = models.DateTimeField(blank=False, null=False)
+    created_by = models.IntegerField(blank=True, null=True)
+    updated_by = models.IntegerField(blank=True, null=True)
     status = models.IntegerField(choices=STATUSES, default=UNPUBLISHED)
 
     class Meta:
@@ -113,6 +113,7 @@ class DEBJobOpening(models.Model):
     end_date = models.DateField(null=True, blank=True)
     description = models.TextField(null=True, blank=True)
     application_link = models.URLField(max_length=500, null=True, blank=True)
+    weight = models.IntegerField(blank=True, null=True)
 
     # Status
     status = models.IntegerField(choices = STATUS_CHOICES, default = JOB_STATUS_UNPUBLISHED)
