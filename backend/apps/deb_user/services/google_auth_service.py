@@ -18,14 +18,15 @@ class GoogleAuthService:
         auth_verification_status=2,
         source=source,
         source_url=source_url,
-        created_by=0,
-        updated_by=0,
+        created_by=1,
+        updated_by=1,
         created_at=timezone.now(),
         updated_at=timezone.now(),
     )
 
      access_token, refresh_token = generate_tokens(user, months=6)
-     return access_token, refresh_token, user.id
+     return  access_token, refresh_token
+
     
     def login(self):
         user = DebUser.objects.get(email=self.email)
@@ -34,4 +35,4 @@ class GoogleAuthService:
         user.save(update_fields=["last_login"])
 
         access_token, refresh_token = generate_tokens(user, months=6)
-        return access_token, refresh_token, user.id
+        return access_token, refresh_token

@@ -19,8 +19,8 @@ class AccountStatusController(APIView):
 
         user_id = user.id
         user_email = user.email
-        account_service = AccountService(user_id)
-        subscription_service = SubscriptionService(user_id)
+        
+        subscription_service = SubscriptionService(user_email)
 
         response_data = {
             "email": user_email,

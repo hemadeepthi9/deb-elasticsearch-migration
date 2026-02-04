@@ -4,27 +4,25 @@ from backend.apps.deb_user.models.deb_suscription_model import DebSubscription
 
 class SubscriptionService:
 
-    def __init__(self, user_id: int):
-        self.user_id = user_id
+    def __init__(self, user_email: str):
+        self.user_email = user_email
 
-    def subscribe(self):
+    def subscribe(self, subscriber_name: str):
         DebSubscription.objects.get_or_create(
-            user_id=self.user_id,
+            user_email=self.user_email,
             defaults={
+                "subscriber_name": subscriber_name,
                 "subscription_status": 1,
                 "subscribed_at": timezone.now(),
-                "created_by": self.user_id,
-                "updated_by": self.user_id,
+                "created_by": 1,
+                "updated_by": 1,
                 "created_at": timezone.now(),
                 "updated_at": timezone.now(),
             }
         )
-    
+
     def is_subscribed(self) -> bool:
-        """
-        Returns True if the user has an active subscription.
-        """
         return DebSubscription.objects.filter(
-            user_id=self.user_id,
+            user_email=self.user_email,
             subscription_status=1
         ).exists()

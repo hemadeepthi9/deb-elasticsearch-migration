@@ -140,16 +140,16 @@ class EmailSignupController(APIView):
 
         
         auth_service = EmailAuthService(email)
-        user_id = auth_service.update_verification_status(2) 
+        user_email,full_name = auth_service.update_verification_status(2) 
 
         
+        subscription_service = SubscriptionService(user_email)
+
         if subscribe:
-   
-         SubscriptionService(user_id).subscribe()
+         subscription_service.subscribe(full_name)
          message = "Sign Up successful and subscribed"
         else:
-          message = "Sign Up successful"
-        
+         message = "Sign Up successful"
         
         response = Response(
          {"message": message},
@@ -177,9 +177,9 @@ class EmailLoginController(APIView):
 
         
         auth_service = EmailAuthService(email)
-        access, refresh, user_id = auth_service.login()
+        access, refresh, user_email= auth_service.login()
 
-        is_subscribed = SubscriptionService(user_id).is_subscribed()
+        is_subscribed = SubscriptionService(user_email).is_subscribed()
         # if subscribe:
    
         #  SubscriptionService(user_id).subscribe()

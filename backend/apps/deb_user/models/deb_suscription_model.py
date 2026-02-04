@@ -1,5 +1,4 @@
 from django.db import models
-from backend.apps.deb_user.models.deb_user_model import DebUser
 
 
 class DebSubscription(models.Model):
@@ -8,11 +7,13 @@ class DebSubscription(models.Model):
         (1, 'Active'),
     ]
 
-    user = models.OneToOneField(
-        DebUser,
-        on_delete=models.CASCADE,
-        db_column="user_id",
-        related_name="subscription"
+    user_email = models.EmailField(
+        max_length=255,
+        unique=True
+    )
+
+    subscriber_name = models.CharField(
+        max_length=60
     )
 
     subscription_status = models.PositiveSmallIntegerField(
@@ -31,9 +32,8 @@ class DebSubscription(models.Model):
     class Meta:
         db_table = "deb_subscription"
         indexes = [
-            
             models.Index(fields=['subscription_status', 'subscribed_at']),
         ]
 
     def __str__(self):
-        return f"Subscription for {self.user.email} ({self.get_subscription_status_display()})"
+        return f"Subscription for {self.user_email} ({self.get_subscription_status_display()})"

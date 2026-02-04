@@ -46,18 +46,18 @@ class GoogleSignupController(APIView):
         
         service = GoogleAuthService(email, organization)
         try:
-            access, refresh, user_id = service.signup(full_name=full_name)
+            access, refresh = service.signup(full_name=full_name)
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
 
+        subscription_service = SubscriptionService(email)
+
         if subscribe:
-   
-         SubscriptionService(user_id).subscribe()
+         subscription_service.subscribe(full_name)
          message = "Sign Up successful and subscribed"
         else:
-          message = "Sign Up successful"
-        
+         message = "Sign Up successful"
         
         response = Response(
          {"message": message},
@@ -66,6 +66,7 @@ class GoogleSignupController(APIView):
         response.set_cookie("access", access, max_age=15552000, httponly=True, secure=True, samesite="Lax")
         response.set_cookie("refresh", refresh, max_age=15552000, httponly=True, secure=True, samesite="Lax")
         return response
+
 
 
 class GoogleLoginController(APIView):
@@ -98,12 +99,12 @@ class GoogleLoginController(APIView):
         
         service = GoogleAuthService(email)
         try:
-            access, refresh, user_id = service.login()
+            access, refresh = service.login()
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
  
-        is_subscribed = SubscriptionService(user_id).is_subscribed()
+        is_subscribed = SubscriptionService(email).is_subscribed()
         
         # if subscribe:
    

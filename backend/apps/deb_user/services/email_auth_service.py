@@ -20,8 +20,8 @@ class EmailAuthService:
         auth_verification_status=verification_status,
         source=source,
         source_url=source_url,
-        created_by=0,
-        updated_by=0,
+        created_by=1,
+        updated_by=1,
         created_at=timezone.now(),
         updated_at=timezone.now(),
     )
@@ -35,14 +35,14 @@ class EmailAuthService:
         user.save(update_fields=["last_login"])
 
         access_token, refresh_token = generate_tokens(user, months=6)
-        return access_token, refresh_token, user.id
+        return access_token, refresh_token, user.email 
     
     
     def update_verification_status(self, verification_status):
-        user = self.account_service.get()
+     user = self.account_service.get()
 
-        user.auth_verification_status = verification_status
-        user.updated_at = timezone.now()
-        user.save(update_fields=["auth_verification_status", "updated_at"])
+     user.auth_verification_status = verification_status
+     user.updated_at = timezone.now()
+     user.save(update_fields=["auth_verification_status", "updated_at"])
 
-        return user.id
+     return (user.email, user.full_name)
