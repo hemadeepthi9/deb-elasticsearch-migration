@@ -83,8 +83,8 @@ class DebNewsDao:
             language_id=44,
             status='published',
             is_deb_interview=True
-        ).order_by('-published').values(
-            'id', 'title', 'slug', 'image', 'author_name', 'sub_heading', 'read_time'
+        ).order_by(F('newsletter_weight').asc(nulls_last=True), '-published').values(
+            'id', 'title', 'slug', 'image', 'author_name', 'sub_heading', 'read_time', 'video_url', 'video_caption'
         )
         
         if limit:
@@ -214,6 +214,7 @@ class DebEbookDao:
             status="Published",
             language_id=44,
             is_deb_report=True,
+        ).order_by(F('deb_weight').asc(nulls_last=True), '-updated'
         ).values(
             "id", "title", "description", "image_upload",
             "pdf_upload", "no_of_pages", "key_takeaways", "updated"

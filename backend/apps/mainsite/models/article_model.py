@@ -160,6 +160,7 @@ class Ebook(models.Model):
     no_of_pages = models.IntegerField(null=True, blank=True)
     is_deb_report = models.BooleanField(null=True, blank=True)
     english_title_eid = models.IntegerField(null=True, default=None, blank=True)
+    deb_weight = models.IntegerField(null=True, blank=True)
     
     def __str__(self):
         return self.title

@@ -88,14 +88,17 @@ class DebDBUtility:
         query = """
             SELECT 
                 id, title, slug, image, author_name,
-                sub_heading, read_time
+                sub_heading, read_time, video_url, video_caption
             FROM cnext_news
             WHERE type = %s
               AND newsletter_status = %s
               AND language_id = %s
               AND status = %s
               AND is_deb_interview = 1
-            ORDER BY published DESC
+            ORDER BY 
+                newsletter_weight IS NULL,
+                newsletter_weight,
+                published DESC
         """
         
         if limit:
@@ -274,7 +277,10 @@ class DebDBUtility:
             WHERE status = %s
               AND language_id = %s
               AND is_deb_report = 1
-            ORDER BY updated DESC
+            ORDER BY  
+                deb_weight IS NULL,
+                deb_weight ASC,
+                updated DESC
         """
         
         if limit:

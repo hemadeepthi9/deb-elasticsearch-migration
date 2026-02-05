@@ -4,7 +4,7 @@ DEB App Serializers
 This module contains serializers for formatting DEB API responses.
 """
 
-from backend.apps.deb.constants import get_image_url, get_category_slug_for_news
+from backend.apps.deb.constants import get_image_url, get_category_slug_for_news, get_pdf_url
 
 
 class DebNewsSerializer:
@@ -101,6 +101,10 @@ class DebReportSerializer:
             # Process image URL
             if item.get('image_upload'):
                 item['image_upload'] = get_image_url(item['image_upload'])
+
+            # Process pdf URL
+            if item.get('pdf_upload'):
+                item['pdf_upload'] = get_pdf_url(item['pdf_upload'])
             
             result.append(item)
         return result
