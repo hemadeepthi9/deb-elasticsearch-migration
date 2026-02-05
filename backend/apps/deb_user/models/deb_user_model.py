@@ -2,8 +2,9 @@ from django.db import models
 
 
 class DebUser(models.Model):
+
     LOGIN_MODE_CHOICES = [
-        ('email', 'Email'),
+        ('manual', 'Manual'),
         ('google', 'Google'),
     ]
 
@@ -13,7 +14,7 @@ class DebUser(models.Model):
         (3, 'Others'),
     ]
 
-    SOURCE_CHOICES = [
+    DEVICE_TYPE_CHOICES = [
         (1, 'Desktop'),
         (2, 'Mobile'),
     ]
@@ -48,8 +49,8 @@ class DebUser(models.Model):
         blank=True
     )
 
-    source = models.PositiveSmallIntegerField(
-        choices=SOURCE_CHOICES,
+    device_type = models.PositiveSmallIntegerField(
+        choices=DEVICE_TYPE_CHOICES,
         null=True,
         blank=True
     )
@@ -70,7 +71,7 @@ class DebUser(models.Model):
         indexes = [
             models.Index(
                 fields=[
-                    'source',
+                    'device_type',
                     'login_mode',
                     'auth_verification_status'
                 ]

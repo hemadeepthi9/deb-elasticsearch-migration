@@ -11,14 +11,14 @@ class EmailAuthService:
         self.email = email
         self.account_service = AccountService(email)
 
-    def signup(self, full_name, organization, verification_status, source=None, source_url=None):
+    def signup(self, full_name, organization, verification_status, device_type=None, source_url=None):
         user = DebUser.objects.create(
         email=self.email,
         full_name=full_name,
         organization=organization,
-        login_mode="email",
+        login_mode="manual",
         auth_verification_status=verification_status,
-        source=source,
+        device_type=device_type,
         source_url=source_url,
         created_by=1,
         updated_by=1,

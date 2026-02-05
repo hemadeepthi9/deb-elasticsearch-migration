@@ -23,7 +23,7 @@ class SignupOTPRequestController(APIView):
         email = request.data.get("email")
         full_name = request.data.get("full_name")
         organization = request.data.get("organization")
-        source = request.data.get("source")
+        device_type = request.data.get("device_type")
         source_url= request.data.get("source_url")
        
         try:
@@ -51,7 +51,7 @@ class SignupOTPRequestController(APIView):
             full_name=full_name,
             organization=organization,
             verification_status=None,
-            source=source,
+            device_type=device_type,
             source_url=source_url
         )
 
@@ -80,13 +80,13 @@ class LoginOTPRequestController(APIView):
     def post(self, request,version):
         email = request.data.get("email")
 
-        try:
-            validate_email(email)
-        except Exception as e:
-            return Response(
-                {"error": str(e)},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        # try:
+        #     validate_email(email)
+        # except Exception as e:
+        #     return Response(
+        #         {"error": str(e)},
+        #         status=status.HTTP_400_BAD_REQUEST
+        #     )
 
         
         account_service = AccountService(email)
@@ -193,7 +193,7 @@ class EmailLoginController(APIView):
                 "message": "Login successful",
                 "is_subscribed": is_subscribed,
                 "user_email" : email,
-                 "user_name" : full_name,
+                 "user_full_name" : full_name,
                  "user_organization" :user_organization
             },
             status=status.HTTP_200_OK

@@ -9,14 +9,14 @@ class GoogleAuthService:
         self.email = email.lower().strip()
         self.organization = organization
         
-    def signup(self, full_name: str, source=None, source_url=None):
+    def signup(self, full_name: str, device_type=None, source_url=None):
      user = DebUser.objects.create(
         email=self.email,
         full_name=full_name,
         organization=self.organization,
         login_mode="google",
         auth_verification_status=2,
-        source=source,
+        device_type=device_type,
         source_url=source_url,
         created_by=1,
         updated_by=1,

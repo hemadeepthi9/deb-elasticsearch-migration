@@ -5,8 +5,11 @@ DEB App URL Configuration
 from django.urls import path
 from backend.apps.deb_user.controller import email_controller as deb_emai_api_views
 from backend.apps.deb_user.controller import google_controller as deb_google_api_views
-from backend.apps.deb_user.controller import  account_status as deb_acount_status_views
+from backend.apps.deb_user.controller import  account_controller as deb_acount_status_views
 from backend.apps.authentication import JWTRefreshController
+from backend.apps.deb_user.controller.account_controller import CheckSubscriptionController
+from backend.apps.deb_user.controller.account_controller import CreateSubscriptionController
+
 
 urlpatterns = [
     path(
@@ -20,8 +23,8 @@ urlpatterns = [
         name="deb.login-otp-request"
     ),
     path(
-        "api/<int:version>/google-signup",
-        deb_google_api_views.GoogleSignupController.as_view(),
+        "api/<int:version>/google-signup-login",
+        deb_google_api_views.Google_Signup_login_Controller.as_view(),
         name="deb.google-signup"
     ),
     path(
@@ -48,5 +51,15 @@ urlpatterns = [
         "api/<int:version>/gettoken/refreshtoken",
         JWTRefreshController.as_view(),
         name="deb.refresh-token"
+    ),
+    # path(
+    #     "api/<int:version>/check-subscription",
+    #     CheckSubscriptionController.as_view(),
+    #     name="deb.check-subscription"
+    # ),
+    path(
+        "api/<int:version>/create-subscription",
+        CreateSubscriptionController.as_view(),
+        name="deb.create-subscription"
     )
 ]

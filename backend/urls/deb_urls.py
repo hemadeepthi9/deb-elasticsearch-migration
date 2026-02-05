@@ -4,10 +4,6 @@ DEB App URL Configuration
 
 from django.urls import path
 from backend.apps.deb import controller as deb_api_views
-from backend.apps.deb_user.controller import email_controller as deb_emai_api_views
-from backend.apps.deb_user.controller import google_controller as deb_google_api_views
-from backend.apps.deb_user.controller import  account_status as deb_acount_status_views
-from backend.apps.authentication import JWTRefreshController
 
 urlpatterns = [
     path(
