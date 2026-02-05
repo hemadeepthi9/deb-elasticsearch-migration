@@ -81,3 +81,17 @@ class DebJobsDao:
                                                  ).values('id', 'company_id', 'company__name', 'company__logo', 'job_profile__title', 'job_type_display', 'location__loc_string', 'application_link')
         
         return list(qs)
+    
+    @staticmethod
+    def has_jobs():
+        """
+        Check if any DEB job exist.
+        """
+        # if USE_DB_UTILITY:
+        #     return _deb_db_utility.has_interviews()
+        
+        # Django ORM Mode
+        return DEBJobOpening.objects.filter(
+            status=True,
+            application_link__isnull=False
+        ).exists()

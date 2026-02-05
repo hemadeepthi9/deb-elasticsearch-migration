@@ -16,6 +16,7 @@ from backend.apps.deb.constants import DEB_TYPE_DICT, get_deb_tab_by_slug, get_c
 from backend.apps.deb.dao import DebNewsDao, DebEbookDao
 from backend.apps.deb.serializers import DebNewsSerializer, DebReportSerializer
 from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
+from backend.apps.deb_jobs.dao import DebJobsDao
 
 
 class DebNewsListingAPI(APIView):
@@ -140,6 +141,10 @@ class DebNavBarAPI(APIView):
         # Interviews Section
         if not DebNewsDao.has_interviews():
             allowed_ids.discard(5)
+
+        # Job Section
+        if not DebJobsDao.has_jobs():
+            allowed_ids.discard(7)
 
         response = {
             "header": [
