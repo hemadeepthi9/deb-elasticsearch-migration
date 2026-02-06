@@ -12,7 +12,8 @@ Configuration:
 """
 
 import os
-from django.db.models import F
+from django.db.models import F, Value, CharField
+from django.db.models.functions import Concat
 
 from backend.apps.mainsite.models import article_model
 News = article_model.News
@@ -83,9 +84,18 @@ class DebNewsDao:
             language_id=44,
             status='published',
             is_deb_interview=True
-        ).order_by(F('newsletter_weight').asc(nulls_last=True), '-published').values(
-            'id', 'title', 'slug', 'image', 'author_name', 'sub_heading', 'read_time', 'video_url', 'video_caption'
+        ).order_by(F('newsletter_weight').asc(nulls_last=True), '-published'
+        ).annotate(
+        interviewee_name=F('debinterview__interviewee_name'),
+        interviewee_info=Concat(
+            F('debinterview__interviewee_designation'),
+            Value(', '),
+            F('debinterview__interviewee_institution'),
+            output_field=CharField()
         )
+        ).values(
+                'id', 'title', 'slug', 'image', 'author_name', 'sub_heading', 'read_time', 'video_url', 'video_caption', 'interviewee_name', 'interviewee_info'
+            )
         
         if limit:
             return list(qs[:limit])

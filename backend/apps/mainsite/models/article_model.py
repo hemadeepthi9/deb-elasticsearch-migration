@@ -212,4 +212,29 @@ class NewsletterScheduleItem(models.Model):
         db_table = "newsletter_schedule_item"
 
     def __str__(self):
-        return self.title
+        return self.title    
+    
+class DebInterview(models.Model):
+    entity = models.ForeignKey(
+        'News',
+        on_delete=models.CASCADE,
+        db_column='entity_id'
+    )
+    interview_type = models.CharField(max_length=50)
+    interviewee_name = models.CharField(max_length=255)
+    interviewee_designation = models.CharField(max_length=255, blank=True, null=True)
+    interviewee_institution = models.CharField(max_length=255, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'deb_interview'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['entity'],
+                name='uq_interview_entity'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.interviewee_name} - {self.interview_type}"

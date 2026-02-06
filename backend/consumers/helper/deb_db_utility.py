@@ -87,18 +87,22 @@ class DebDBUtility:
         """
         query = """
             SELECT 
-                id, title, slug, image, author_name,
-                sub_heading, read_time, video_url, video_caption
-            FROM cnext_news
-            WHERE type = %s
-              AND newsletter_status = %s
-              AND language_id = %s
-              AND status = %s
-              AND is_deb_interview = 1
+                n.id, n.title, n.slug, n.image, n.author_name,
+                n.sub_heading, n.read_time, n.video_url, n.video_caption, 
+                d.interviewee_name, CONCAT(d.interviewee_designation, ', ', d.interviewee_institution) AS interviewee_detail
+            FROM cnext_news n
+            LEFT JOIN debinterview d 
+            ON d.entity_id = n.id
+            WHERE  
+                n.type = %s
+                AND n.newsletter_status = %s
+                AND n.language_id = %s
+                AND n.status = %s
+                AND n.is_deb_interview = 1
             ORDER BY 
-                newsletter_weight IS NULL,
-                newsletter_weight,
-                published DESC
+                n.newsletter_weight IS NULL,
+                n.newsletter_weight,
+                n.published DESC
         """
         
         if limit:
