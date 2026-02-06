@@ -1,5 +1,6 @@
 from django.conf import settings
 
+
 def prepare_otp_email(email: str, otp: str, template_context: dict = None) -> dict:
     """
     Prepares the OTP email content.
@@ -44,4 +45,7 @@ def prepare_otp_email(email: str, otp: str, template_context: dict = None) -> di
         "to": to,
         "text_content": text_content,
         "html_content": html_content,
+
+       
+        "otp": True
     }

@@ -25,7 +25,7 @@ class SignupOTPRequestController(APIView):
         organization = request.data.get("organization")
         device_type = request.data.get("device_type")
         source_url = request.data.get("source_url")
-
+        
         try:
             validate_email(email)
             validate_name(full_name)
@@ -78,7 +78,7 @@ class LoginOTPRequestController(APIView):
 
     def post(self, request, version):
         email = request.data.get("email")
-
+        
         account_service = AccountService(email)
         if not account_service.exists():
             return SuccessResponse(
