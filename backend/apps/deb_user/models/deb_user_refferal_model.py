@@ -4,10 +4,15 @@ from django.db import models
 class DebUserRefferal(models.Model):
     referral_email = models.EmailField(max_length=255)
     referred_email = models.EmailField(max_length=255)
+
     is_invitation_sent = models.BooleanField(
         default=False,
         help_text="0 = Not Sent, 1 = Sent"
     )
+
+    created_by = models.IntegerField()
+    updated_by = models.IntegerField()
+
     created_at = models.DateTimeField()
     updated_at = models.DateTimeField()
 
