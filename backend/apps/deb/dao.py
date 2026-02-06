@@ -12,13 +12,15 @@ Configuration:
 """
 
 import os
-from django.db.models import F, Value, CharField
+from django.db.models import F, Value, CharField, Case, When, IntegerField, Subquery, Max
 from django.db.models.functions import Concat
 
 from backend.apps.mainsite.models import article_model
 News = article_model.News
 Ebook = article_model.Ebook
+NewsletterScheduleItem = article_model.NewsletterScheduleItem
 from backend.apps.deb.constants import DEB_TYPE_DICT
+from django.utils.timezone import now
 
 # Check environment variable
 USE_DB_UTILITY = os.getenv("USE_DB_UTILITY", "false").lower() == "true"
@@ -117,7 +119,7 @@ class DebNewsDao:
             language_id=44,
             status='published'
         ).values(
-            'id', 'title', 'story', 'caption', 'category_relation_id',
+            'id', 'title', 'story', 'caption', 'category_relation_id', 'page_title',
             'author_name', 'image', 'sub_heading', 'read_time',
             'is_deb_interview', 'video_url', 'video_caption'
         ).first()
@@ -131,16 +133,72 @@ class DebNewsDao:
             return _deb_db_utility.get_hero_and_quick_round_news(limit)
         
         # Django ORM Mode
-        return list(News.objects.filter(
-            type='news_domain',
-            newsletter_status=True,
-            language_id=44,
-            status='published'
-        ).values(
-            'id', 'title', 'slug', 'caption', 'author_name',
-            'image', 'sub_heading', 'read_time'
-        )[:limit])
-    
+
+        fields = (
+        'id',
+        'title',
+        'slug',
+        'is_deb_interview',
+        'video_url',
+        'image',
+        'page_description',
+        'read_time',
+        'author_name'
+        )
+        
+        latest_date_subquery = (
+            NewsletterScheduleItem.objects
+            .filter(entity_type='news', scheduled_date__lte=now().date())
+            .order_by('-scheduled_date')
+            .values('scheduled_date')[:1]
+        )
+
+        entity_ids = list(
+            NewsletterScheduleItem.objects
+            .filter(
+                entity_type='news',
+                scheduled_date=Subquery(latest_date_subquery)
+            )
+            .order_by('weight')
+            .values_list('entity_id', flat=True)
+        )
+
+        entity_ids = entity_ids or [] 
+
+        news_items = []
+
+        if entity_ids:
+
+            preserved_order = Case(
+                *[When(id=pk, then=pos) for pos, pk in enumerate(entity_ids)],
+                output_field=IntegerField()
+            )
+
+            news_items = list(
+                News.objects
+                .filter(id__in=entity_ids, status='published')
+                .order_by(preserved_order)
+                .values(*fields)
+            )
+ 
+        rest_items = []
+
+        if len(news_items) < 4:
+            remaining = limit - len(news_items)
+            rest_items = list(
+            News.objects.filter(
+                type='news_domain',
+                newsletter_status=True,
+                language_id=44,
+                status='published'
+            )
+            .exclude(id__in=entity_ids)
+            .order_by('-published')
+            .values(*fields)[:remaining]
+        )
+
+        return news_items + rest_items
+  
     @staticmethod
     def has_news_for_category_ids(category_ids):
         """

@@ -128,7 +128,7 @@ class DebDBUtility:
         """
         query = """
             SELECT 
-                id, title, story, caption, category_relation_id,
+                id, title, story, caption, category_relation_id, 'page_title', 
                 author_name, image, sub_heading, read_time,
                 is_deb_interview, video_url, video_caption
             FROM cnext_news

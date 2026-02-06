@@ -220,7 +220,7 @@ class DebInterview(models.Model):
         on_delete=models.CASCADE,
         db_column='entity_id'
     )
-    interview_type = models.CharField(max_length=50)
+    
     interviewee_name = models.CharField(max_length=255)
     interviewee_designation = models.CharField(max_length=255, blank=True, null=True)
     interviewee_institution = models.CharField(max_length=255, blank=True, null=True)
