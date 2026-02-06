@@ -14,7 +14,7 @@ class GoogleAuthService:
         email=self.email,
         full_name=full_name,
         organization=self.organization,
-        login_mode="google",
+        signup_mode=1,
         auth_verification_status=2,
         device_type=device_type,
         source_url=source_url,
@@ -24,15 +24,16 @@ class GoogleAuthService:
         updated_at=timezone.now(),
     )
 
-     access_token, refresh_token = generate_tokens(user, months=6)
-     return  access_token, refresh_token
+     access_token  = generate_tokens(user, months=6)
+     return  access_token 
 
     
     def login(self):
         user = DebUser.objects.get(email=self.email)
 
         user.last_login = timezone.now()
-        user.save(update_fields=["last_login"])
+        user.login_mode = 1
+        user.save(update_fields=["last_login","login_mode"])
 
-        access_token, refresh_token = generate_tokens(user, months=6)
-        return access_token, refresh_token ,user.organization, user.full_name
+        access_token = generate_tokens(user, months=6)
+        return access_token,user.organization, user.full_name

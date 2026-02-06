@@ -16,7 +16,7 @@ class EmailAuthService:
         email=self.email,
         full_name=full_name,
         organization=organization,
-        login_mode="manual",
+        signup_mode=0,
         auth_verification_status=verification_status,
         device_type=device_type,
         source_url=source_url,
@@ -32,10 +32,12 @@ class EmailAuthService:
         user = self.account_service.get()  
 
         user.last_login = timezone.now()
-        user.save(update_fields=["last_login"])
+        user.login_mode = 0  
+        user.save(update_fields=["last_login", "login_mode"])
 
-        access_token, refresh_token = generate_tokens(user, months=6)
-        return access_token, refresh_token, user.organization,user.full_name
+
+        access_token  = generate_tokens(user, months=6)
+        return access_token, user.organization,user.full_name
     
     
     def update_verification_status(self, verification_status):

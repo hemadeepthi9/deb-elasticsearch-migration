@@ -177,7 +177,7 @@ class EmailLoginController(APIView):
 
         
         auth_service = EmailAuthService(email)
-        access, refresh, user_organization,full_name = auth_service.login()
+        access,  user_organization,full_name = auth_service.login()
 
         is_subscribed = SubscriptionService(email).is_subscribed()
         # if subscribe:
@@ -207,14 +207,7 @@ class EmailLoginController(APIView):
             secure=True,
             samesite="Lax"
         )
-        response.set_cookie(
-            key="refresh",
-            value=refresh,
-            max_age=15552000,
-            httponly=True,
-            secure=True,
-            samesite="Lax"
-        )
+        
 
         return response
 

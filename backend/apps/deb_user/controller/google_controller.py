@@ -62,7 +62,7 @@ class Google_Signup_login_Controller(APIView):
         
         service = GoogleAuthService(email, organization)
         try:
-            access, refresh = service.signup(full_name=full_name,device_type=device_type, source_url=source_url)
+            access  = service.signup(full_name=full_name,device_type=device_type, source_url=source_url)
         except ValueError as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -87,7 +87,7 @@ class Google_Signup_login_Controller(APIView):
          status=status.HTTP_200_OK
          )
         response.set_cookie("access", access, max_age=15552000, httponly=True, secure=True, samesite="Lax")
-        response.set_cookie("refresh", refresh, max_age=15552000, httponly=True, secure=True, samesite="Lax")
+        
         return response
 
 
@@ -150,7 +150,7 @@ class GoogleLoginController(APIView):
         service = GoogleAuthService(email)
 
         try:
-            access, refresh, user_organization, full_name = service.login()
+            access,  user_organization, full_name = service.login()
         except ValueError as e:
             return Response(
                 {"error": str(e)},
@@ -179,13 +179,6 @@ class GoogleLoginController(APIView):
             secure=True,
             samesite="Lax"
         )
-        response.set_cookie(
-            "refresh",
-            refresh,
-            max_age=15552000,
-            httponly=True,
-            secure=True,
-            samesite="Lax"
-        )
+        
 
         return response

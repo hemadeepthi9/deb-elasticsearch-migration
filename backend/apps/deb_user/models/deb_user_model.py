@@ -4,8 +4,13 @@ from django.db import models
 class DebUser(models.Model):
 
     LOGIN_MODE_CHOICES = [
-        ('manual', 'Manual'),
-        ('google', 'Google'),
+        (0, 'Manual'),
+        (1, 'Google'),
+    ]
+
+    SIGNUP_MODE_CHOICES = [
+        (0, 'Manual'),
+        (1, 'Google'),
     ]
 
     GENDER_CHOICES = [
@@ -30,9 +35,16 @@ class DebUser(models.Model):
     full_name = models.CharField(max_length=60)
     organization = models.CharField(max_length=60, null=True, blank=True)
 
-    login_mode = models.CharField(
-        max_length=10,
-        choices=LOGIN_MODE_CHOICES
+    
+    login_mode = models.PositiveSmallIntegerField(
+    choices=LOGIN_MODE_CHOICES,
+    null=True,
+    blank=True
+)
+
+    
+    signup_mode = models.PositiveSmallIntegerField(
+        choices=SIGNUP_MODE_CHOICES
     )
 
     auth_verification_status = models.PositiveSmallIntegerField(
@@ -74,7 +86,8 @@ class DebUser(models.Model):
                     'device_type',
                     'login_mode',
                     'auth_verification_status'
-                ]
+                ],
+                name="idx_device_login_auth",
             ),
         ]
 
