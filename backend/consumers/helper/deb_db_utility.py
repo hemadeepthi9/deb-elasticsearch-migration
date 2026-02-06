@@ -56,8 +56,8 @@ class DebDBUtility:
               AND status = %s
               AND (is_deb_interview IS NULL OR is_deb_interview = 0)
             ORDER BY 
-                CASE WHEN newsletter_weight IS NULL THEN 1 ELSE 0 END,
-                newsletter_weight ASC,
+                newsletter_weight IS NULL,
+                newsletter_weight,
                 published DESC
         """
         
