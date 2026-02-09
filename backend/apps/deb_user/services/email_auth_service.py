@@ -25,7 +25,7 @@ class EmailAuthService:
         created_at=timezone.now(),
         updated_at=timezone.now(),
     )
-
+        
         return user
 
     def login(self):
@@ -46,5 +46,5 @@ class EmailAuthService:
      user.auth_verification_status = verification_status
      user.updated_at = timezone.now()
      user.save(update_fields=["auth_verification_status", "updated_at"])
-
-     return (user.email, user.full_name)
+     access_token  = generate_tokens(user, months=6)
+     return (user.email, user.full_name,access_token)

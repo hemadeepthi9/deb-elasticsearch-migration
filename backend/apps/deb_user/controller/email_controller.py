@@ -68,10 +68,11 @@ class SignupOTPRequestController(APIView):
             {
                 "status": "success",
                 "message": "OTP sent successfully for signup"
+
             },
             status=status.HTTP_200_OK
         )
-
+        
 
 class LoginOTPRequestController(APIView):
     permission_classes = (ApiKeyPermission,)
@@ -131,7 +132,7 @@ class EmailSignupController(APIView):
             )
 
         auth_service = EmailAuthService(email)
-        user_email, full_name = auth_service.update_verification_status(2)
+        user_email, full_name,access = auth_service.update_verification_status(2)
 
         subscription_service = SubscriptionService(user_email)
 
@@ -141,14 +142,23 @@ class EmailSignupController(APIView):
         else:
             message = "Sign Up successful"
 
-        return SuccessResponse(
+        response = SuccessResponse(
             {
                 "status": "success",
                 "message": message
             },
             status=status.HTTP_200_OK
         )
-
+    
+        response.set_cookie(
+            key="access",
+            value=access,
+            max_age=15552000,
+            httponly=True,
+            secure=True,
+            samesite="Lax"
+        )
+        return response
 
 class EmailLoginController(APIView):
     permission_classes = (ApiKeyPermission,)
