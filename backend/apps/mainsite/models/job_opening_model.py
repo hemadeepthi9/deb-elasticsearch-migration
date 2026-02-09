@@ -1,6 +1,6 @@
 from django.db import models
 # from django.utils import timezone
-from froala_editor.fields import FroalaField
+# from froala_editor.fields import FroalaField
 from versatileimagefield.fields import VersatileImageField
 
 
@@ -33,9 +33,7 @@ class Company(models.Model):
             upload_to='college/companies/',
             )
     published = models.CharField(max_length=255)
-    remark = FroalaField(max_length=1000, null=True, blank=True,
-                           options={'toolbarButtons': ['bold', 'insertTable', 'formatUL', 'insertLink'],
-                                    'quickInsertButtons': ['table', 'ul'], 'charCounterMax': 10000000})
+    remark = models.CharField(max_length=255, null=True, blank=True)
     created = models.DateTimeField()
     created_by = models.IntegerField(null=False, blank=False)
     updated = models.DateTimeField()

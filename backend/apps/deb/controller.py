@@ -264,6 +264,14 @@ class DebHomePageAPI(APIView):
                     response[category_key] = None
 
             elif category_slug == "job-opportunities":
+
+                jobs_data = DebJobsDao.get_scheduled_jobs(limit)
+
+                response[category_key] = {
+                        "news_data": jobs_data,
+                        "news_count": len(jobs_data)
+                    }
+                
                 # Skip job opportunities
                 continue
 

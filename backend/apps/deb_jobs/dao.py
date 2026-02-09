@@ -35,39 +35,52 @@ class DebJobsDao:
     """
     Data Access Object for DEB Jobs
     """
+
+    @staticmethod
+    def _get_job_type_case():
+        return Case(
+            *[
+                When(job_type=choice[0], then=Value(choice[1]))
+                for choice in DEBJobOpening.JOB_TYPE_CHOICES
+            ],
+            output_field=CharField(),
+        )
     
     @staticmethod
-    def get_scheduled_jobs(job_type_case, limit=10):
+    def get_scheduled_jobs(limit=10):
         """
         Get scheduled Jobs for Home Page.
         """
         # if USE_DB_UTILITY:
         #     return _deb_db_utility.get_reports(limit)
 
-        today = timezone.localdate()
+        qs = (
+            DEBJobOpening.objects.filter(
+                status=True,
+                application_link__isnull=False
+            )
+            .annotate(job_type_display=DebJobsDao._get_job_type_case())
+            .values(
+                'id',
+                'company_id',
+                'application_link',
+                'job_type_display',
+                company_name=F('company__name'),
+                company_logo=F('company__logo'),
+                job_title=F('job_profile__title'),
+                loc_string=F('location__loc_string')
+                
+            )
+            .order_by(F('weight').asc(nulls_last=True),'-updated_at')
+        )[:limit]
+       
+        return list(qs)
 
-        # print('today--', today)
-        
-        # Django ORM Mode
-        job_ids = list(NewsletterScheduleItem.objects.filter(entity_type = 'job',scheduled_date__lte=today).values_list('entity_id', flat=True
-                ).order_by('-scheduled_date' ,'weight' )[:limit])
-        
-        # print('jobs ids', job_ids)
-        
-        preserved_order = Case(
-            *[When(id=pk, then=pos) for pos, pk in enumerate(job_ids)],
-            output_field=IntegerField()
-        )        
-        
-        qs = DEBJobOpening.objects.filter(id__in=job_ids, status=True, application_link__isnull=False
-                                                 ).annotate(job_type_display=job_type_case
-                                                 ).order_by(preserved_order
-                                                 ).values('id', 'company_id', 'company__name', 'company__logo', 'job_profile__title', 'job_type_display', 'location__loc_string', 'application_link')
-
-        return job_ids, list(qs)
+         
+    
     
     @staticmethod
-    def get_all_jobs(job_type_case):
+    def get_all_jobs():
         """
         Get all Jobs
         # """
@@ -80,7 +93,7 @@ class DebJobsDao:
                 status=True,
                 application_link__isnull=False
             )
-            .annotate(job_type_display=job_type_case)
+            .annotate(job_type_display=DebJobsDao._get_job_type_case())
             .values(
                 'id',
                 'company_id',
