@@ -1,7 +1,7 @@
 from django.db import models
 # from django.utils import timezone
 # from froala_editor.fields import FroalaField
-from versatileimagefield.fields import VersatileImageField
+# from versatileimagefield.fields import VersatileImageField
 
 
 class Jobs(models.Model):
@@ -28,10 +28,7 @@ class Jobs(models.Model):
 class Company(models.Model):
     name = models.CharField(max_length=255, unique=True)
     popular_name = models.CharField(max_length=255, null=True, blank=True, unique=True)
-    logo = VersatileImageField(
-            'Image',
-            upload_to='college/companies/',
-            )
+    logo = models.CharField(max_length=255, null=True, blank=True)
     published = models.CharField(max_length=255)
     remark = models.CharField(max_length=255, null=True, blank=True)
     created = models.DateTimeField()
