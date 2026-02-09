@@ -13,7 +13,7 @@ Configuration:
 
 from django.utils import timezone
 import os
-from django.db.models import F
+from django.db.models import F, Q
 
 from backend.apps.mainsite.models.article_model import NewsletterScheduleItem
 from backend.apps.mainsite.models.job_opening_model import DEBJobOpening
@@ -81,7 +81,7 @@ class DebJobsDao:
     
     
     @staticmethod
-    def get_all_jobs():
+    def get_all_jobs(company_id=None, role_id=None, search=None):
         """
         Get all Jobs
         # """
@@ -89,25 +89,35 @@ class DebJobsDao:
         #     return _deb_db_utility.has_reports()
         
         # Django ORM Mode
-        qs = (
-            DEBJobOpening.objects.filter(
+        qs = DEBJobOpening.objects.filter(
                 status=True,
                 application_link__isnull=False
             )
-            .annotate(job_type_display=DebJobsDao._get_job_type_case())
-            .values(
-                'id',
-                'company_id',
-                'application_link',
-                'job_type_display',
-                company_name=F('company__name'),
-                company_logo=F('company__logo'),
-                job_title=F('job_profile__title'),
-                loc_string=F('location__loc_string')
-                
+
+        if company_id:
+            qs = qs.filter(company_id=company_id)
+
+        if role_id:
+            qs = qs.filter(job_profile_id=role_id)
+
+        if search and len(search) >= 3:
+            qs = qs.filter(
+                Q(company__name__icontains=search) |
+                Q(job_profile__title__icontains=search)
             )
-            .order_by('-updated_at')
-        )
+
+        qs = qs.annotate(job_type_display=DebJobsDao._get_job_type_case()
+            ).values(
+            'id',
+            'company_id',
+            'application_link',
+            'job_type_display',
+            company_name=F('company__name'),
+            company_logo=F('company__logo'),
+            job_title=F('job_profile__title'),
+            loc_string=F('location__loc_string')                
+        ).order_by('-updated_at')
+        
        
         return list(qs)
     

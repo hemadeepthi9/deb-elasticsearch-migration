@@ -55,10 +55,14 @@ class DebJobListingAPI(APIView):
 
     def get(self, request, version, format=None):
         page_number = int(request.query_params.get("page", 1))
+        company_id = request.query_params.get("company_id")
+        role_id = request.query_params.get("role_id")
+        search = request.query_params.get("search")
+
 
         page_size = 10
 
-        jobs_data = DebJobsDao.get_all_jobs()
+        jobs_data = DebJobsDao.get_all_jobs(company_id=company_id, role_id=role_id, search=search)
         # print(len(jobs_data))
 
         pagination_helper = PaginationHelper(request=request)
@@ -76,7 +80,7 @@ class DebJobListingAPI(APIView):
 
         response= {
             "pagination": pagination,
-            "news_data": paginated_jobs,
+            "jobs_data": paginated_jobs,
         }
  
         return SuccessResponse(response, status=status.HTTP_200_OK)
