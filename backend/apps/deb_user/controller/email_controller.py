@@ -132,7 +132,7 @@ class EmailSignupController(APIView):
             )
 
         auth_service = EmailAuthService(email)
-        user_email, full_name,access = auth_service.update_verification_status(2)
+        user_email, full_name,organization,access = auth_service.update_verification_status(2)
 
         subscription_service = SubscriptionService(user_email)
 
@@ -145,7 +145,11 @@ class EmailSignupController(APIView):
         response = SuccessResponse(
             {
                 "status": "success",
-                "message": message
+                "message": message,
+                "email" : user_email,
+                "user_full_name": full_name,
+                "user_organization" : organization
+
             },
             status=status.HTTP_200_OK
         )

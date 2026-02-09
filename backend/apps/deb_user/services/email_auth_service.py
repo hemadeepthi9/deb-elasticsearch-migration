@@ -47,4 +47,4 @@ class EmailAuthService:
      user.updated_at = timezone.now()
      user.save(update_fields=["auth_verification_status", "updated_at"])
      access_token  = generate_tokens(user, months=6)
-     return (user.email, user.full_name,access_token)
+     return (user.email, user.full_name,user.organization,access_token)
