@@ -58,16 +58,8 @@ class DebJobListingAPI(APIView):
 
         page_size = 10
 
-        job_type_case = Case(
-            *[
-                When(job_type=choice[0], then=Value(choice[1]))
-                for choice in DEBJobOpening.JOB_TYPE_CHOICES
-            ],
-            output_field=CharField(),
-        )
-
         jobs_data = DebJobsDao.get_all_jobs()
-        print(len(jobs_data))
+        # print(len(jobs_data))
 
         pagination_helper = PaginationHelper(request=request)
 
