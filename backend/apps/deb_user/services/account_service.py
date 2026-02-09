@@ -8,6 +8,22 @@ class AccountService:
 
     def exists(self) -> bool:
         return DebUser.objects.filter(email=self.email).exists()
+    
+    def signupexists(self):
+     user = DebUser.objects.filter(email=self.email).values(
+        "auth_verification_status"
+    ).first()
+
+     if not user:
+        return False
+
+     status = user["auth_verification_status"]
+
+     if status is None:
+        return False, status
+
+     return True, status
+
 
     def get(self):
         return DebUser.objects.filter(email=self.email).first()

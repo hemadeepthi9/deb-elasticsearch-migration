@@ -25,7 +25,7 @@ class SignupOTPRequestController(APIView):
         organization = request.data.get("organization")
         device_type = request.data.get("device_type")
         source_url = request.data.get("source_url")
-        
+
         try:
             validate_email(email)
             validate_name(full_name)
@@ -34,31 +34,46 @@ class SignupOTPRequestController(APIView):
             return ErrorResponse(str(e), status=status.HTTP_400_BAD_REQUEST)
 
         account_service = AccountService(email)
-        if account_service.exists():
-            return SuccessResponse(
-                {
-                    "status": "error",
-                    "message": "Account already exists"
-                },
-                status=status.HTTP_200_OK
-            )
+        signup_state = account_service.signupexists()
+
+        # 1️⃣ User EXISTS and VERIFIED → stop immediately
+        if signup_state is not False:
+            is_verified, auth_status = signup_state
+
+            if is_verified:
+                return SuccessResponse(
+                    {
+                        "status": "error",
+                        "message": "Account already exists"
+                    },
+                    status=status.HTTP_200_OK
+                )
+
+            # 2️⃣ User EXISTS but NOT VERIFIED → skip creation
+            # (OTP flow allowed, no new user creation)
+            user_already_created = True
+        else:
+            # 3️⃣ User does NOT exist → create user
+            user_already_created = False
 
         redis_service = EmailOTPRedisService(email)
         success, result = redis_service.set_otp()
-
-        auth_service = EmailAuthService(email)
-        auth_service.signup(
-            full_name=full_name,
-            organization=organization,
-            verification_status=None,
-            device_type=device_type,
-            source_url=source_url
-        )
 
         if not success:
             return ErrorResponse(
                 f"Please request OTP after {result} seconds",
                 status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
+
+        # ✅ Create user ONLY when user does not exist
+        if not user_already_created:
+            auth_service = EmailAuthService(email)
+            auth_service.signup(
+                full_name=full_name,
+                organization=organization,
+                verification_status=None,
+                device_type=device_type,
+                source_url=source_url
             )
 
         email_data = prepare_otp_email(email, result)
@@ -68,10 +83,10 @@ class SignupOTPRequestController(APIView):
             {
                 "status": "success",
                 "message": "OTP sent successfully for signup"
-
             },
             status=status.HTTP_200_OK
         )
+
         
 
 class LoginOTPRequestController(APIView):
@@ -148,7 +163,8 @@ class EmailSignupController(APIView):
                 "message": message,
                 "email" : user_email,
                 "user_full_name": full_name,
-                "user_organization" : organization
+                "user_organization" : organization,
+                "subscribe": bool(subscribe)
 
             },
             status=status.HTTP_200_OK
