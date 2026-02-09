@@ -66,12 +66,8 @@ class DebJobListingAPI(APIView):
             output_field=CharField(),
         )
 
-
-        job_ids, jobs_data = DebJobsDao.get_scheduled_jobs(job_type_case)
+        jobs_data = DebJobsDao.get_all_jobs(job_type_case)
         print(len(jobs_data))
-
-        remaining_jobs = DebJobsDao.get_all_jobs(job_ids, job_type_case)
-        jobs_data.extend(remaining_jobs)
 
         pagination_helper = PaginationHelper(request=request)
 
@@ -90,7 +86,6 @@ class DebJobListingAPI(APIView):
             "pagination": pagination,
             "news_data": paginated_jobs,
         }
-
  
         return SuccessResponse(response, status=status.HTTP_200_OK)
 

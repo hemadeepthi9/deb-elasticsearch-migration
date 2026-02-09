@@ -39,7 +39,7 @@ class DebJobsDao:
     @staticmethod
     def get_scheduled_jobs(job_type_case, limit=10):
         """
-        Get scheduled Jobs.
+        Get scheduled Jobs for Home Page.
         """
         # if USE_DB_UTILITY:
         #     return _deb_db_utility.get_reports(limit)
@@ -67,7 +67,7 @@ class DebJobsDao:
         return job_ids, list(qs)
     
     @staticmethod
-    def get_all_jobs(job_ids, job_type_case):
+    def get_all_jobs(job_type_case):
         """
         Get all Jobs
         # """
@@ -75,11 +75,26 @@ class DebJobsDao:
         #     return _deb_db_utility.has_reports()
         
         # Django ORM Mode
-        qs = DEBJobOpening.objects.filter(status=True, application_link__isnull=False
-                                                 ).exclude(id__in=job_ids
-                                                 ).annotate(job_type_display=job_type_case
-                                                 ).values('id', 'company_id', 'company__name', 'company__logo', 'job_profile__title', 'job_type_display', 'location__loc_string', 'application_link')
-        
+        qs = (
+            DEBJobOpening.objects.filter(
+                status=True,
+                application_link__isnull=False
+            )
+            .annotate(job_type_display=job_type_case)
+            .values(
+                'id',
+                'company_id',
+                'application_link',
+                'job_type_display',
+                company_name=F('company__name'),
+                company_logo=F('company__logo'),
+                job_title=F('job_profile__title'),
+                loc_string=F('location__loc_string')
+                
+            )
+            .order_by('-updated_at')
+        )
+       
         return list(qs)
     
     @staticmethod
