@@ -271,9 +271,6 @@ class DebHomePageAPI(APIView):
                         "news_data": jobs_data,
                         "news_count": len(jobs_data)
                     }
-                
-                # Skip job opportunities
-                continue
 
             else:
                 category_ids = deb_tab.get("category_relation_id", [])
