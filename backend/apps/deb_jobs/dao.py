@@ -17,7 +17,7 @@ from django.db.models import F, Q
 
 from backend.apps.mainsite.models.article_model import NewsletterScheduleItem
 from backend.apps.mainsite.models.job_opening_model import DEBJobOpening
-from backend.apps.deb.constants import DEB_TYPE_DICT
+from backend.apps.deb.constants import DEB_TYPE_DICT, get_image_url
 from django.db.models import Case, When, Value, CharField, IntegerField
 import re
 
@@ -74,8 +74,14 @@ class DebJobsDao:
             )
             .order_by(F('weight').asc(nulls_last=True),'-updated_at')
         )[:limit]
+
+        jobs = list(qs)
+
+        for job in jobs:
+            if job.get('company_logo'):
+                job['company_logo'] = get_image_url(job['company_logo'])
        
-        return list(qs)
+        return jobs
     
     @staticmethod
     def get_all_jobs(company_id=None, role_id=None, search=None):
@@ -114,9 +120,16 @@ class DebJobsDao:
             job_title=F('job_profile__title'),
             loc_string=F('location__loc_string')                
         ).order_by('-updated_at')
-        
+
+        jobs = list(qs)
+
+        for job in jobs:
+            if job.get('company_logo'):
+                job['company_logo'] = get_image_url(job['company_logo'])
        
-        return list(qs)
+        return jobs
+        
+
     
     @staticmethod
     def has_jobs():
