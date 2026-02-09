@@ -19,6 +19,7 @@ from backend.apps.mainsite.models.article_model import NewsletterScheduleItem
 from backend.apps.mainsite.models.job_opening_model import DEBJobOpening
 from backend.apps.deb.constants import DEB_TYPE_DICT
 from django.db.models import Case, When, Value, CharField, IntegerField
+import re
 
 # Check environment variable
 USE_DB_UTILITY = os.getenv("USE_DB_UTILITY", "false").lower() == "true"
@@ -123,3 +124,61 @@ class DebJobsDao:
             status=True,
             application_link__isnull=False
         ).exists()
+    
+    @staticmethod
+    def get_search_suggestions(query: str):
+
+        query = re.sub(r'[^a-zA-Z0-9\s]', '', query).strip()
+
+        if len(query) < 3:
+            return {"companies": [], "roles": []}
+
+        base_qs = (
+            DEBJobOpening.objects
+            .filter(
+                status=True,
+                application_link__isnull=False
+            )
+            .select_related('company', 'job_profile')
+        )
+
+        # Company Search
+
+        company_qs = (
+            base_qs
+            .annotate(
+                company_name=F('company__name'),
+                priority=Case(
+                    When(company__name__iexact=query, then=Value(1)),
+                    default=Value(2),
+                    output_field=IntegerField(),
+                )
+            )
+            .filter(company__name__icontains=query)
+            .values('company_id', 'company_name', 'priority')
+            .distinct()
+            .order_by('priority', 'company_name')[:5]
+        )
+
+        # Role Search
+
+        role_qs = (
+            base_qs
+            .annotate(
+                job_title=F('job_profile__title'),
+                priority=Case(
+                    When(job_profile__title__iexact=query, then=Value(1)),
+                    default=Value(2),
+                    output_field=IntegerField(),
+                )
+            )
+            .filter(job_profile__title__icontains=query)
+            .values('job_profile_id', 'job_title', 'priority')
+            .distinct()
+            .order_by('priority', 'job_title')[:5]
+        )
+
+        return {
+            "companies": list(company_qs),
+            "roles": list(role_qs)
+        }

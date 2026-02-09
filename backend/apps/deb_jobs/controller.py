@@ -80,7 +80,24 @@ class DebJobListingAPI(APIView):
         }
  
         return SuccessResponse(response, status=status.HTTP_200_OK)
+    
+class DebJobSearchAPI(APIView):
+    """API for searching DEB Jobs."""
+    
+    permission_classes = (ApiKeyPermission,)
 
+    def get(self, request, version, format=None):
 
+        query = request.GET.get("q", "")
 
+        print(query)
+
+        try:
+            data = DebJobsDao.get_search_suggestions(query)
+
+            return SuccessResponse(data, status=status.HTTP_200_OK)
+ 
+        except Exception:
+            return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
+ 
          
