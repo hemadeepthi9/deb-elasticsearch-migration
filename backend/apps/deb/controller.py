@@ -265,7 +265,7 @@ class DebHomePageAPI(APIView):
 
             elif category_slug == "job-opportunities":
 
-                jobs_data = DebJobsDao.get_scheduled_jobs(limit)
+                jobs_data = DebJobsDao.get_scheduled_jobs()
 
                 response[category_key] = {
                         "news_data": jobs_data,
