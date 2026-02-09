@@ -76,9 +76,6 @@ class DebJobsDao:
         )[:limit]
        
         return list(qs)
-
-         
-    
     
     @staticmethod
     def get_all_jobs(company_id=None, role_id=None, search=None):
@@ -192,3 +189,35 @@ class DebJobsDao:
             "companies": list(company_qs),
             "roles": list(role_qs)
         }
+    
+    @staticmethod
+    def get_job_filters():
+
+        qs = (
+            DEBJobOpening.objects
+            .filter(
+                status=True,
+                application_link__isnull=False
+            )
+            .exclude(
+                application_link=""
+            )
+            .exclude(
+                job_type__isnull=True
+            )
+            .values_list("job_type", flat=True)
+            .distinct()
+            .order_by("job_type")   # important with DISTINCT
+        )
+
+        job_type_map = dict(DEBJobOpening.JOB_TYPE_CHOICES)
+
+        return [
+            {
+                "id": jt,
+                "label": job_type_map.get(jt),
+            }
+            for jt in qs
+        ]
+
+        

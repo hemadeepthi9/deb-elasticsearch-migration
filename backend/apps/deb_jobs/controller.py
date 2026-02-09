@@ -104,4 +104,21 @@ class DebJobSearchAPI(APIView):
         except Exception:
             return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
  
+
+class DebJobFilterAPI(APIView):
+    """API for DEB Jobs filters."""
+    
+    permission_classes = (ApiKeyPermission,)
+
+    def get(self, request, version, format=None):
+
+        try:
+            data = DebJobsDao.get_job_filters()
+
+            return SuccessResponse(data, status=status.HTTP_200_OK)
+ 
+        except Exception as e:
+            print(e)
+            return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
+ 
          
