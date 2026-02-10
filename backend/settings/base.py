@@ -279,7 +279,7 @@ LOGGING = {
 #     "DEBUG": DEBUG,
 # }
 
-# LOG_FILE = os.getenv("LOG_FILE", "")
+LOG_FILE = os.getenv("LOG_FILE", "")
 
 if DEBUG:
     MEDIA_URL = "/media/"
@@ -304,9 +304,6 @@ try:
     from .local import *  # noqa
 except ImportError:
     pass
-
-OPTMIZED_PARAM = os.getenv('OPTMIZED_PARAM', 'new')
-
 
 DEBUG_TOOLBAR = os.getenv('DEBUG_TOOLBAR', 'false').lower() == 'true'
 if DEBUG:

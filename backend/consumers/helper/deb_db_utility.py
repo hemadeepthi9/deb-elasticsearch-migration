@@ -56,8 +56,8 @@ class DebDBUtility:
               AND status = %s
               AND (is_deb_interview IS NULL OR is_deb_interview = 0)
             ORDER BY 
-                CASE WHEN newsletter_weight IS NULL THEN 1 ELSE 0 END,
-                newsletter_weight ASC,
+                newsletter_weight IS NULL,
+                newsletter_weight,
                 published DESC
         """
         
@@ -87,15 +87,22 @@ class DebDBUtility:
         """
         query = """
             SELECT 
-                id, title, slug, image, author_name,
-                sub_heading, read_time
-            FROM cnext_news
-            WHERE type = %s
-              AND newsletter_status = %s
-              AND language_id = %s
-              AND status = %s
-              AND is_deb_interview = 1
-            ORDER BY published DESC
+                n.id, n.title, n.slug, n.image, n.author_name,
+                n.sub_heading, n.read_time, n.video_url, n.video_caption, 
+                d.interviewee_name, CONCAT(d.interviewee_designation, ', ', d.interviewee_institution) AS interviewee_detail
+            FROM cnext_news n
+            LEFT JOIN debinterview d 
+            ON d.entity_id = n.id
+            WHERE  
+                n.type = %s
+                AND n.newsletter_status = %s
+                AND n.language_id = %s
+                AND n.status = %s
+                AND n.is_deb_interview = 1
+            ORDER BY 
+                n.newsletter_weight IS NULL,
+                n.newsletter_weight,
+                n.published DESC
         """
         
         if limit:
@@ -121,7 +128,7 @@ class DebDBUtility:
         """
         query = """
             SELECT 
-                id, title, story, caption, category_relation_id,
+                id, title, story, caption, category_relation_id, 'page_title', 
                 author_name, image, sub_heading, read_time,
                 is_deb_interview, video_url, video_caption
             FROM cnext_news
@@ -274,7 +281,10 @@ class DebDBUtility:
             WHERE status = %s
               AND language_id = %s
               AND is_deb_report = 1
-            ORDER BY updated DESC
+            ORDER BY  
+                deb_weight IS NULL,
+                deb_weight ASC,
+                updated DESC
         """
         
         if limit:

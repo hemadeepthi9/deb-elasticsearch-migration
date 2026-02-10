@@ -187,7 +187,10 @@ class DebNewsDetailAPI(APIView):
             return SuccessResponse({}, status=status.HTTP_200_OK)
 
         serialized = DebNewsSerializer.serialize_news_detail(news_detail)
-        cat_slug = get_category_slug_for_news(news_detail.get('category_relation_id'))
+        if news_detail.get('is_deb_interview'):
+            cat_slug = "interviews"
+        else:
+            cat_slug = get_category_slug_for_news(news_detail.get('category_relation_id'))
 
         response = {
             "news_data": serialized,

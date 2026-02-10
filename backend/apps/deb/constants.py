@@ -98,3 +98,14 @@ def get_category_slug_for_news(category_relation_id):
         if category_relation_id in item.get('category_relation_id', []):
             return item['slug']
     return ""
+
+def get_pdf_url(url):
+    """
+    Returns the full pdf URL based on environment settings.
+    """
+    if url:
+        if settings.DEBUG:
+            return f"https://static-assets.careers360.de/media/{url}"
+        else:
+            return f"{settings.IMAGE_BASE_PATH}{url}"
+    return None

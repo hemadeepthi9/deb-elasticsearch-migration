@@ -160,6 +160,7 @@ class Ebook(models.Model):
     no_of_pages = models.IntegerField(null=True, blank=True)
     is_deb_report = models.BooleanField(null=True, blank=True)
     english_title_eid = models.IntegerField(null=True, default=None, blank=True)
+    deb_weight = models.IntegerField(null=True, blank=True)
     
     def __str__(self):
         return self.title
@@ -211,4 +212,29 @@ class NewsletterScheduleItem(models.Model):
         db_table = "newsletter_schedule_item"
 
     def __str__(self):
-        return self.title
+        return self.title    
+    
+class DebInterview(models.Model):
+    entity = models.ForeignKey(
+        'News',
+        on_delete=models.CASCADE,
+        db_column='entity_id'
+    )
+    
+    interviewee_name = models.CharField(max_length=255)
+    interviewee_designation = models.CharField(max_length=255, blank=True, null=True)
+    interviewee_institution = models.CharField(max_length=255, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'deb_interview'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['entity'],
+                name='uq_interview_entity'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.interviewee_name} - {self.interview_type}"
