@@ -43,4 +43,9 @@ urlpatterns = [
         job_api_view.DebJobFilterAPI.as_view(),
         name="deb.job-filter-api",
     ),
+    path(
+        "api/<int:version>/deb/location-search",
+        job_api_view.DebLocationSearchAPI.as_view(),
+        name="deb.location-search-api",
+    ),
 ]
