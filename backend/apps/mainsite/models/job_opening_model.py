@@ -74,25 +74,91 @@ class CareerWorkAttributeMaster(models.Model):
         verbose_name = 'CareerWorkAttributeMaster'
         verbose_name_plural = 'CareerWorkAttributeMaster'
 
-class Location(models.Model):
-    city_id = models.IntegerField(null=True, blank=True)
-    state_id = models.IntegerField(null=True, blank=True)
+
+class Countries(models.Model):
+    name = models.CharField(max_length=255)
+    iso_code = models.CharField(max_length=255, null=True, blank=True)
+    synonyms = models.CharField(max_length=255, null=True, blank=True)
+    created = models.DateTimeField(blank=True)
+    created_by = models.IntegerField(null=True, blank=True)
+    updated = models.DateTimeField(blank=True)
+    updated_by = models.IntegerField(null=True, blank=True)
+    status = models.CharField(max_length=255, null=True, blank=True)
+    weight = models.IntegerField(null=True, blank=True)
+    idp_country_image = models.CharField(max_length=255, null=True, blank=True)
+    country_code = models.IntegerField(null=True,blank=True)
+
+    class Meta:
+        managed = False
+        db_table = 'countries'
+    
+    def __str__(self):
+        return self.name
+
+class States(models.Model):
+    name = models.CharField(max_length=255)
     country_id = models.IntegerField(null=True, blank=True)
+    iso_code = models.CharField(max_length=255, null=True, blank=True)
+    synonyms = models.CharField(max_length=255, null=True, blank=True)
+    is_group = models.CharField(max_length=255, null=True, blank=True)
+    is_ut = models.CharField(max_length=255, null=True, blank=True)
+    created = models.DateTimeField(blank=True)
+    created_by = models.IntegerField(null=True, blank=True)
+    updated = models.DateTimeField(blank=True)
+    updated_by = models.IntegerField(null=True, blank=True)
+    status = models.CharField(max_length=255, null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = 'states'
+
+    def __str__(self):
+        return self.name
+
+class Cities(models.Model):
+    name = models.CharField(max_length=255)
+    synonyms = models.CharField(max_length=255, null=True, blank=True)
+    is_district = models.BooleanField(default=False)
+    is_virtual = models.BooleanField(default=False)
+    created = models.DateTimeField(blank=True)
+    created_by = models.IntegerField(null=True, blank=True)
+    updated = models.DateTimeField(blank=True)
+    updated_by = models.IntegerField(null=True, blank=True)
+    status = models.CharField(max_length=255, null=True, blank=True)
+
+    class Meta:
+        db_table = 'cities'
+        managed = False
+    
+    def __str__(self):
+        return self.name
+    
+class Location(models.Model):
+    city = models.ForeignKey("Cities", db_constraint=False, on_delete=models.DO_NOTHING)
+    state = models.ForeignKey("States", db_constraint=False, on_delete=models.DO_NOTHING)
+    country = models.ForeignKey("Countries", db_constraint=False, on_delete=models.DO_NOTHING)
     place_id = models.CharField(max_length=255, null=True, blank=True)
     loc_string = models.CharField(max_length=255, null=True, blank=True)
+    city_is_district = models.IntegerField(null=True, blank=True)
+    virtual_loc = models.IntegerField(null=True, blank=True)
     lat = models.FloatField(max_length=255, null=True, blank=True)
     lng = models.FloatField(max_length=255, null=True, blank=True)
     from_google = models.BooleanField(null=False, blank=True)
-    created = models.DateTimeField(null=False, blank=True)
+    created = models.DateTimeField(blank=True)
     created_by = models.IntegerField(null=True, blank=True)
-    updated = models.DateTimeField(null=False, blank=True)
+    updated = models.DateTimeField(blank=True)
     updated_by = models.IntegerField(null=True, blank=True)
     status = models.CharField(max_length=255, null=True, blank=True)
     sa_status = models.IntegerField(default=0,null=True, blank=True)
+    default_state = models.IntegerField(default=0,null=True, blank=True)
+    is_top = models.IntegerField(default=0,null=True, blank=True)
 
     class Meta:
         db_table = 'location'
         managed = False
+
+    def __str__(self):
+        return f'{self.country.name} - {self.state.name} - {self.city.name}'
 
 class DEBJobOpening(models.Model):
 
@@ -141,5 +207,23 @@ class DEBJobOpening(models.Model):
 
     class Meta:
         db_table = "deb_job_opening"
+
+class CUSPopularCities(models.Model):
+	city = models.ForeignKey(Cities, on_delete=models.CASCADE)
+	name = models.CharField(max_length=45, null=False, blank=False)
+	state = models.ForeignKey(States, on_delete=models.CASCADE)
+	location = models.ForeignKey(Location, on_delete=models.CASCADE)
+	status = models.IntegerField()
+	weight = models.IntegerField(null=False, blank=False)
+	added_on = models.DateTimeField(auto_now_add=True)
+	updated_on = models.DateTimeField(auto_now=True)
+
+	class Meta:
+		managed = False
+		db_table = "cnext_popular_cities"
+		verbose_name = "cnext_popular_cities"
+		verbose_name_plural = "cnext_popular_cities"
+
+
 
 

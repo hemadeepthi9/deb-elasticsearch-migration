@@ -17,7 +17,7 @@ from django.db.models import F
 from django.db.models import Case, When, Value, CharField
 
 from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
-from backend.apps.deb_jobs.dao import DebJobsDao
+from backend.apps.deb_jobs.dao import DebJobsDao, DebLocationDao
 
 
 # class DebJobListingAPI(APIView):
@@ -119,6 +119,29 @@ class DebJobFilterAPI(APIView):
  
         except Exception as e:
             print(e)
+            return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
+        
+class DebLocationSearchAPI(APIView):
+    """API for Location Search."""
+    
+    permission_classes = (ApiKeyPermission,)
+
+    def get(self, request, version, format=None):
+        q=request.GET.get("q")
+        states=request.GET.get("states")
+        page_size=int(request.GET.get("page_size", 30))
+        page_number=int(request.GET.get("page_number", 1))
+        city_limit=request.GET.get("city_limit")
+        state_limit=request.GET.get("state_limit")
+        current_location=request.GET.get("current_location")
+
+        try:
+            data = DebLocationDao.get_location_data(q=q, states=states, page_size=page_size, page_number=page_number, city_limit=city_limit, state_limit=state_limit, current_location=current_location)
+
+            return SuccessResponse(data, status=status.HTTP_200_OK)
+ 
+        except Exception as e:
+            # print(e)
             return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
  
          
