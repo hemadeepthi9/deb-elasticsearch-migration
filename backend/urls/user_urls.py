@@ -7,9 +7,8 @@ from backend.apps.deb_user.controller import email_controller as deb_emai_api_vi
 from backend.apps.deb_user.controller import google_controller as deb_google_api_views
 from backend.apps.deb_user.controller import  account_controller as deb_acount_status_views
 from backend.apps.authentication import JWTRefreshController
-from backend.apps.deb_user.controller.account_controller import CheckSubscriptionController
 from backend.apps.deb_user.controller.account_controller import CreateSubscriptionController
-
+from backend.apps.deb_user.controller import refferal_controller as deb_referral_views
 
 urlpatterns = [
     path(
@@ -61,5 +60,10 @@ urlpatterns = [
         "api/<int:version>/create-subscription",
         CreateSubscriptionController.as_view(),
         name="deb.create-subscription"
-    )
+    ),
+     path(
+        "api/<int:version>/refer/user",
+        deb_referral_views.ReferralCreateAPIView.as_view(),
+        name="deb.home-page-api",
+    ),
 ]
