@@ -36,8 +36,8 @@ class EmailAuthService:
         user.save(update_fields=["last_login", "login_mode"])
 
 
-        access_token  = generate_tokens(user, months=6)
-        return access_token, user.organization,user.full_name
+        access_token,access_expiry  = generate_tokens(user, months=6)
+        return access_token,access_expiry, user.organization,user.full_name
     
     
     def update_verification_status(self, verification_status):
@@ -46,5 +46,5 @@ class EmailAuthService:
      user.auth_verification_status = verification_status
      user.updated_at = timezone.now()
      user.save(update_fields=["auth_verification_status", "updated_at"])
-     access_token  = generate_tokens(user, months=6)
-     return (user.email, user.full_name,user.organization,access_token)
+     access_token ,access_expiry  = generate_tokens(user, months=6)
+     return (user.email, user.full_name,user.organization,access_token,access_expiry)
