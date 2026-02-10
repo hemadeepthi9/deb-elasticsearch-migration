@@ -14,4 +14,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", service_check, name="service_check"),
     path("", include("backend.urls.deb_urls")),
+    path("", include("backend.urls.user_urls")),
 ]

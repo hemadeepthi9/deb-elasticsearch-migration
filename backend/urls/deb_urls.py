@@ -5,7 +5,6 @@ DEB App URL Configuration
 from django.urls import path
 from backend.apps.deb import controller as deb_api_views
 
-
 urlpatterns = [
     path(
         "api/<int:version>/deb/news-listing",
@@ -27,4 +26,5 @@ urlpatterns = [
         deb_api_views.DebHomePageAPI.as_view(),
         name="deb.home-page-api",
     ),
+    
 ]

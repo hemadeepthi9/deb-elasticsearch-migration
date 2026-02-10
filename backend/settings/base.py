@@ -56,7 +56,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
 ]
 
-PROJECT_APPS = ["deb", "mainsite"]
+PROJECT_APPS = ["deb", "mainsite", "deb_user"]
 
 # SITE_ID = 1
 
@@ -162,6 +162,7 @@ MEDIA_URL = "/media/"
 
 SITE_ID = 1
 
+
 # Cors Settings
 from corsheaders.defaults import default_headers
 
@@ -193,6 +194,7 @@ STATICFILES_FINDERS = (
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
 )
 
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
 AUTHENTICATION_BACKENDS = "django.contrib.auth.backends.ModelBackend"
 LOGIN_REDIRECT_URL = "/"
@@ -229,6 +231,29 @@ IMAGE_BASE_PATH = "https://cache.careers360.mobi/media/"
 
 ENGLISH_LANGUAGE_ID = 44
 HINDI_LANGUAGE_ID = 66
+
+CELERY_BROKER_URL = f"redis://{os.getenv('REDIS_HOST','localhost')}:6379/0"
+CELERY_RESULT_BACKEND = f"redis://{os.getenv('REDIS_HOST','localhost')}:6379/0"
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+
+CELERY_TIMEZONE = "Asia/Kolkata"
+CELERY_TASK_TIME_LIMIT = 10
+CELERY_TASK_IGNORE_RESULT = False
+
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": f"redis://{REDIS_HOST}:6379/{REDIS_DB}",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        },
+        "KEY_PREFIX": REDIS_CACHE_PREFIX,
+    }
+}
 
 # AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
 # AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
