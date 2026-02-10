@@ -178,12 +178,12 @@ class GoogleLoginController(APIView):
         )
 
         response.set_cookie(
-            "access",
-            access,
-            max_age=15552000,
-            httponly=True,
-            secure=True,
-            samesite="Lax"
-        )
+    key="access",
+    value=access,
+    max_age=15552000,
+    httponly=True,
+    secure=False,
+    samesite="Lax",
+)
 
         return response

@@ -12,13 +12,11 @@ from backend.apps.deb_user.services.account_service import AccountService
 from backend.apps.deb_user.utils.otp_email_helper import prepare_otp_email
 from backend.helper.custom_permission import ApiKeyPermission
 from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
-
 from backend.helper.response import SuccessResponse, ErrorResponse
 
 
 class SignupOTPRequestController(APIView):
     permission_classes = (ApiKeyPermission,)
-
     def post(self, request, version):
         email = request.data.get("email")
         full_name = request.data.get("full_name")
@@ -36,7 +34,7 @@ class SignupOTPRequestController(APIView):
         account_service = AccountService(email)
         signup_state = account_service.signupexists()
 
-        # 1️⃣ User EXISTS and VERIFIED → stop immediately
+        
         if signup_state is not False:
             is_verified, auth_status = signup_state
 
@@ -49,11 +47,10 @@ class SignupOTPRequestController(APIView):
                     status=status.HTTP_200_OK
                 )
 
-            # 2️⃣ User EXISTS but NOT VERIFIED → skip creation
-            # (OTP flow allowed, no new user creation)
+            
             user_already_created = True
         else:
-            # 3️⃣ User does NOT exist → create user
+           
             user_already_created = False
 
         redis_service = EmailOTPRedisService(email)
@@ -65,7 +62,7 @@ class SignupOTPRequestController(APIView):
                 status=status.HTTP_429_TOO_MANY_REQUESTS
             )
 
-        # ✅ Create user ONLY when user does not exist
+       
         if not user_already_created:
             auth_service = EmailAuthService(email)
             auth_service.signup(
@@ -212,12 +209,11 @@ class EmailLoginController(APIView):
         )
 
         response.set_cookie(
-            key="access",
-            value=access,
-            max_age=15552000,
-            httponly=True,
-            secure=True,
-            samesite="Lax"
-        )
-
+    key="access",
+    value=access,
+    max_age=15552000,
+    httponly=True,
+    secure=False,
+    samesite="Lax",
+)
         return response
