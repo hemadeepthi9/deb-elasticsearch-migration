@@ -24,8 +24,8 @@ class GoogleAuthService:
         updated_at=timezone.now(),
     )
 
-     access_token  = generate_tokens(user, months=6)
-     return  access_token 
+     access_token ,access_expiry = generate_tokens(user, months=6)
+     return  access_token ,access_expiry
 
     
     def login(self):
@@ -35,5 +35,5 @@ class GoogleAuthService:
         user.login_mode = 1
         user.save(update_fields=["last_login","login_mode"])
 
-        access_token = generate_tokens(user, months=6)
-        return access_token,user.organization, user.full_name
+        access_token ,access_expiry = generate_tokens(user, months=6)
+        return access_token,access_expiry,user.organization, user.full_name

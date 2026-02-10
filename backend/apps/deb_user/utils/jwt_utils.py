@@ -17,12 +17,10 @@ def generate_tokens(user, months=6):
         "exp": int(access_expiry.timestamp()),
     }
 
-    
-
     access_token = jwt.encode(
         access_payload,
         settings.SECRET_KEY,
         algorithm="HS256"
     )
-    
-    return access_token
+
+    return access_token, access_expiry.isoformat()
