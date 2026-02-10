@@ -13,6 +13,7 @@ def service_check(request):
 
 
 def home(request):
+    """Home endpoint"""
     return HttpResponse("API Backend for DEB Careers360")
 
 
