@@ -144,7 +144,7 @@ class EmailSignupController(APIView):
             )
 
         auth_service = EmailAuthService(email)
-        user_email, full_name,organization,access = auth_service.update_verification_status(2)
+        user_email, full_name,organization,access,access_expiry = auth_service.update_verification_status(2)
 
         subscription_service = SubscriptionService(user_email)
 
@@ -161,7 +161,9 @@ class EmailSignupController(APIView):
                 "email" : user_email,
                 "user_full_name": full_name,
                 "user_organization" : organization,
-                "subscribe": bool(subscribe)
+                "subscribe": bool(subscribe),
+                "access_expiry":access_expiry
+
 
             },
             status=status.HTTP_200_OK
@@ -192,7 +194,7 @@ class EmailLoginController(APIView):
             )
 
         auth_service = EmailAuthService(email)
-        access, user_organization, full_name = auth_service.login()
+        access, access_expiry,user_organization, full_name = auth_service.login()
 
         is_subscribed = SubscriptionService(email).is_subscribed()
 
@@ -203,7 +205,8 @@ class EmailLoginController(APIView):
                 "is_subscribed": is_subscribed,
                 "user_email": email,
                 "user_full_name": full_name,
-                "user_organization": user_organization
+                "user_organization": user_organization,
+                "access_expiry":access_expiry
             },
             status=status.HTTP_200_OK
         )
@@ -212,7 +215,7 @@ class EmailLoginController(APIView):
      key="access",
      value=access,
      max_age=15552000,
-     httponly=False,
+     httponly=True,
      secure=False,
      samesite="Lax",
     )

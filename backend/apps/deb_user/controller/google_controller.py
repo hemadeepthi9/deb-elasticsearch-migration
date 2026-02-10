@@ -67,7 +67,7 @@ class Google_Signup_login_Controller(APIView):
         service = GoogleAuthService(email, organization)
 
         try:
-            access = service.signup(
+            access,access_expiry = service.signup(
                 full_name=full_name,
                 device_type=device_type,
                 source_url=source_url
@@ -92,6 +92,7 @@ class Google_Signup_login_Controller(APIView):
                 "user_full_name": full_name,
                 "organization": organization,
                 "Suscribe": subscribe,
+                "access_expiry":access_expiry
             },
             status=status.HTTP_200_OK
         )
@@ -158,7 +159,7 @@ class GoogleLoginController(APIView):
         service = GoogleAuthService(email)
 
         try:
-            access, user_organization, full_name = service.login()
+            access, access_expiry, user_organization, full_name = service.login()
         except ValueError as e:
             return ErrorResponse(str(e), status=status.HTTP_400_BAD_REQUEST)
 
@@ -173,6 +174,7 @@ class GoogleLoginController(APIView):
                 "user_email": email,
                 "user_full_name": full_name,
                 "user_organization": user_organization,
+                "access_expiry":access_expiry
             },
             status=status.HTTP_200_OK
         )
@@ -181,7 +183,7 @@ class GoogleLoginController(APIView):
         key="access",
         value=access,
         max_age=15552000,
-        httponly=False,
+        httponly=True,
         secure=False,
         samesite="Lax",
          )
