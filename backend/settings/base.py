@@ -56,7 +56,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
 ]
 
-PROJECT_APPS = ["deb", "mainsite", "deb_user"]
+PROJECT_APPS = ["deb", "mainsite", "deb_jobs", "deb_user"]
 
 # SITE_ID = 1
 
