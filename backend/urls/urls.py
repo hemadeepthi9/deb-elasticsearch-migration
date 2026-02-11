@@ -21,5 +21,6 @@ urlpatterns = [
     path("health/", service_check, name="service_check"),
     path("", home, name="home"),
     path("", include("backend.urls.deb_urls")),
+    path("", include("backend.urls.cms_urls")),
     path("", include("backend.urls.user_urls")),
 ]

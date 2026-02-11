@@ -228,6 +228,8 @@ REDIS_CACHE_PREFIX = "deb_cache"
 
 REDIS_MAX_TIMEOUT = 24 * 60 * 60 * 365  # Maximum one year of caching
 IMAGE_BASE_PATH = "https://cache.careers360.mobi/media/"
+# if DEBUG:
+#     IMAGE_BASE_PATH = "https://static-assets.careers360.de/media/"
 
 ENGLISH_LANGUAGE_ID = 44
 HINDI_LANGUAGE_ID = 66
@@ -338,6 +340,16 @@ except ImportError:
 DEBUG_TOOLBAR = os.getenv('DEBUG_TOOLBAR', 'false').lower() == 'true'
 if DEBUG:
     if DEBUG_TOOLBAR:
+        def show_toolbar(request):
+            # Disable for API URLs
+            if request.path.startswith("/deb/newsletter/preview"):
+                return False
+
+            return True
+
         INSTALLED_APPS += ['debug_toolbar']  # Add to installed apps
         MIDDLEWARE = ['debug_toolbar.middleware.DebugToolbarMiddleware'] + MIDDLEWARE  # Add toolbar middleware
         INTERNAL_IPS = ['127.0.0.1']
+        DEBUG_TOOLBAR_CONFIG = {
+            "SHOW_TOOLBAR_CALLBACK": "backend.settings.show_toolbar",
+        }
