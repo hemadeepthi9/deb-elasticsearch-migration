@@ -16,6 +16,7 @@ from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
 logger = logging.getLogger(__name__)
 
 
+
 @transaction.atomic
 def process_referrals(referral_email, referred_emails):
     now = timezone.now()
@@ -27,9 +28,7 @@ def process_referrals(referral_email, referred_emails):
     referral_email = referral_email.lower().strip()
     logger.info(f"[REFERRAL] Processing referrals for {referral_email}")
 
-   
     # Validate referrer subscription & fetch referrer name
-   
     subscription = DebSubscription.objects.filter(
         user_email=referral_email,
         subscription_status=1,
@@ -45,11 +44,9 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    referrer_name = subscription.subscriber_name.strip() 
+    referrer_name = subscription.subscriber_name.strip()
 
-    
-    #  Validate referred emails
-    
+    # Validate referred emails
     clean_emails = []
     seen = set()
 
@@ -77,9 +74,7 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-   
     # Daily referral limit check
-    
     today_count = DebUserRefferal.objects.filter(
         referral_email=referral_email,
         created_at__gte=today_start,
@@ -99,9 +94,7 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-   
     # Fetch existing referrals
-    
     existing_refs = list(
         DebUserRefferal.objects.filter(
             referral_email=referral_email,
@@ -133,9 +126,7 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-   
     # Filter already subscribed users
-    
     subscribed_emails = set(
         DebSubscription.objects.filter(
             user_email__in=eligible_emails,
@@ -157,9 +148,7 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-   
     # Split update vs create
-    
     to_update_ids = [
         existing_map[email]
         for email in final_emails
@@ -180,9 +169,7 @@ def process_referrals(referral_email, referred_emails):
         if email not in existing_map
     ]
 
-  
-    #  Bulk DB operations
-    
+    # Bulk DB operations
     if to_update_ids:
         DebUserRefferal.objects.filter(
             id__in=to_update_ids
@@ -196,21 +183,15 @@ def process_referrals(referral_email, referred_emails):
     if to_create:
         DebUserRefferal.objects.bulk_create(to_create)
 
-   
-    #  Send emails 
-   
-    for email in final_emails:
-        email_data = prepare_deb_referral_email(
-            email=email,
-            template_context={
-                "referrer_name": referrer_name,
-            },
-        )
-        send_email_task(email_data)
-
     
-    #  Final response
-   
+    email_data = prepare_deb_referral_email(
+        emails=final_emails,   
+        template_context={
+            "referrer_name": referrer_name,
+        },
+    )
+    send_email_task(email_data)
+
     return {
         "success": True,
         "message": "Referrals processed and emails sent successfully",

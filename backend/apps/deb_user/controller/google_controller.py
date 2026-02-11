@@ -19,94 +19,121 @@ GOOGLE_CLIENT_ID = settings.GOOGLE_CLIENT_ID
 class Google_Signup_login_Controller(APIView):
     permission_classes = (ApiKeyPermission,)
 
-    def post(self, request, version):
-        token = request.data.get("token")
-        subscribe = request.data.get("subscribe", False)
-        organization = request.data.get("organization")
-        full_name = request.data.get("full_name")
-        device_type = request.data.get("device_type")
-        source_url = request.data.get("source_url")
+def post(self, request, version):
+    token = request.data.get("token")
+    subscribe = request.data.get("subscribe", False)
+    organization = request.data.get("organization")
+    device_type = request.data.get("device_type")
+    source_url = request.data.get("source_url")
 
-        if not token:
-            return ErrorResponse("Google token required", status=status.HTTP_400_BAD_REQUEST)
+    if not token:
+        return ErrorResponse(
+            "Google token required",
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
-        if not organization:
-            return ErrorResponse("Organization required", status=status.HTTP_400_BAD_REQUEST)
+    if not organization:
+        return ErrorResponse(
+            "Organization required",
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
-        if not full_name:
-            return ErrorResponse("User full name required", status=status.HTTP_400_BAD_REQUEST)
+    try:
+        validate_organization(organization)
+    except Exception as e:
+        return ErrorResponse(
+            str(e),
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
-        try:
-            validate_name(full_name)
-            validate_organization(organization)
-        except Exception as e:
-            return ErrorResponse(str(e), status=status.HTTP_400_BAD_REQUEST)
+   
+    try:
+        idinfo = id_token.verify_oauth2_token(
+            token,
+            requests.Request(),
+            GOOGLE_CLIENT_ID,
+            clock_skew_in_seconds=10,
+        )
 
-        try:
-            idinfo = id_token.verify_oauth2_token(
-                token,
-                requests.Request(),
-                GOOGLE_CLIENT_ID,
-                clock_skew_in_seconds=10,
-            )
-
-            if not idinfo.get("email_verified"):
-                return ErrorResponse(
-                    "Email not verified by Google",
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            email = idinfo["email"]
-
-        except Exception as e:
+        if not idinfo.get("email_verified"):
             return ErrorResponse(
-                f"Invalid Google token: {str(e)}",
+                "Email not verified by Google",
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        service = GoogleAuthService(email, organization)
+        email = idinfo["email"]
 
-        try:
-            access,access_expiry = service.signup(
-                full_name=full_name,
-                device_type=device_type,
-                source_url=source_url
+       
+        full_name = (
+            idinfo.get("name")
+            or f"{idinfo.get('given_name', '')} {idinfo.get('family_name', '')}".strip()
+        )
+
+        if not full_name:
+            return ErrorResponse(
+                "Unable to fetch name from Google account",
+                status=status.HTTP_400_BAD_REQUEST
             )
-        except ValueError as e:
-            return ErrorResponse(str(e), status=status.HTTP_400_BAD_REQUEST)
 
-        subscription_service = SubscriptionService(email)
+        validate_name(full_name)
 
-        if subscribe:
-            subscription_service.subscribe(full_name)
-            message = "Sign Up successful and subscribed"
-            subscribe = True
-        else:
-            message = "Sign Up successful"
-
-        response = SuccessResponse(
-            {
-                "status": "success",
-                "message": message,
-                "email": email,
-                "user_full_name": full_name,
-                "organization": organization,
-                "Suscribe": subscribe,
-                "access_expiry":access_expiry
-            },
-            status=status.HTTP_200_OK
+    except Exception as e:
+        return ErrorResponse(
+            f"Invalid Google token: {str(e)}",
+            status=status.HTTP_400_BAD_REQUEST
         )
 
-        response.set_cookie(
-            "access",
-            access,
-            max_age=15552000,
-            httponly=True,
-            secure=True,
-            samesite="Lax"
+   
+    service = GoogleAuthService(email, organization)
+
+    try:
+        access, access_expiry = service.signup(
+            full_name=full_name,
+            device_type=device_type,
+            source_url=source_url
+        )
+    except ValueError as e:
+        return ErrorResponse(
+            str(e),
+            status=status.HTTP_400_BAD_REQUEST
         )
 
-        return response
+    
+    subscription_service = SubscriptionService(email)
+
+    if subscribe:
+        subscription_service.subscribe(full_name)
+        message = "Sign Up successful and subscribed"
+        subscribe = True
+    else:
+        message = "Sign Up successful"
+        subscribe = False
+
+    
+    response = SuccessResponse(
+        {
+            "status": "success",
+            "message": message,
+            "email": email,
+            "user_full_name": full_name,
+            "organization": organization,
+            "subscribe": subscribe,
+            "access_expiry": access_expiry,
+        },
+        status=status.HTTP_200_OK
+    )
+
+    response.set_cookie(
+        "access",
+        access,
+        max_age=15552000,
+        httponly=True,
+        secure=True,
+        samesite="Lax"
+    )
+
+    return response
+
 
 
 class GoogleLoginController(APIView):

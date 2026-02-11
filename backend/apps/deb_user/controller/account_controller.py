@@ -6,6 +6,9 @@ from backend.apps.authentication import CustomJWTAuthentication
 from backend.helper.custom_permission import ApiKeyPermission
 from backend.apps.deb_user.validators.email_validator import validate_email
 from backend.apps.deb_user.validators.name_validator import validate_name
+from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
+from backend.apps.deb_user.utils.prepare_deb_subscription_email import prepare_deb_subscription_email
+
 
 from backend.helper.response import (
     SuccessResponse,
@@ -58,18 +61,10 @@ class ManageSubscriptionController(APIView):
     permission_classes = (ApiKeyPermission,)
 
     def post(self, request, version):
-        """
-        Handle both subscribe and unsubscribe in one endpoint.
-        Request body should include:
-        - email: str
-        - full_name: str (required for subscribe)
-        - subscribe: bool
-        """
         email = request.data.get("email")
         full_name = request.data.get("full_name")
         subscribe_flag = request.data.get("subscribe")
 
-       
         if not email:
             return ErrorResponse(
                 "Email is required",
@@ -89,13 +84,14 @@ class ManageSubscriptionController(APIView):
 
         subscription_service = SubscriptionService(email)
 
-        
+        # SUBSCRIBE 
         if subscribe_flag:
             if not full_name:
                 return ErrorResponse(
                     "Full name is required for subscribing",
                     status=status.HTTP_400_BAD_REQUEST
                 )
+
             try:
                 validate_name(full_name)
             except Exception as e:
@@ -103,6 +99,7 @@ class ManageSubscriptionController(APIView):
 
             result = subscription_service.subscribe(full_name)
 
+            # Already subscribed
             if result["exist"]:
                 return SuccessResponse(
                     {
@@ -113,7 +110,16 @@ class ManageSubscriptionController(APIView):
                     status=status.HTTP_200_OK
                 )
 
+            # Reactivated
             if result.get("reactivated", False):
+                email_data = prepare_deb_subscription_email(
+                    email=email,
+                    template_context={
+                        "subscriber_name": full_name,
+                    }
+                )
+                send_email_task(email_data)
+
                 return SuccessResponse(
                     {
                         "status": "success",
@@ -123,6 +129,15 @@ class ManageSubscriptionController(APIView):
                     },
                     status=status.HTTP_200_OK
                 )
+
+            
+            email_data = prepare_deb_subscription_email(
+                email=email,
+                template_context={
+                    "subscriber_name": full_name,
+                }
+            )
+            send_email_task(email_data)
 
             return SuccessResponse(
                 {
@@ -134,7 +149,7 @@ class ManageSubscriptionController(APIView):
                 status=status.HTTP_201_CREATED
             )
 
-        
+        #  UNSUBSCRIBE
         else:
             result = subscription_service.unsubscribe()
 
@@ -154,4 +169,5 @@ class ManageSubscriptionController(APIView):
                 },
                 status=status.HTTP_200_OK
             )
+
 
