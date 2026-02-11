@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.template import Template, Context
 
 
 def prepare_deb_referral_email(
@@ -18,6 +19,8 @@ def prepare_deb_referral_email(
     if template_context is None:
         template_context = {}
 
+    referrer_name = template_context.get("referrer_name", "Someone you know")
+
     subject = template_context.get(
         "subject",
         "You’ve been invited to The Daily Education Brief",
@@ -33,16 +36,14 @@ def prepare_deb_referral_email(
     text_content = template_context.get(
         "text_content",
         (
-            "You’ve been invited to explore The Daily Education Brief.\n\n"
+            f"{referrer_name} thought you might find The Daily Education Brief useful.\n\n"
             "A curated daily update for educationists covering policy, research, "
             "expert opinions, and relevant opportunities.\n\n"
             "Explore and subscribe to stay informed."
         ),
     )
 
-    html_content = template_context.get(
-        "html_content",
-        """<!DOCTYPE html>
+    default_html_template = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -82,18 +83,16 @@ def prepare_deb_referral_email(
 
         <tr>
           <td style="font-size:16px; font-weight:bold; line-height:1.38; color:#1f2937; padding-bottom:12px;">
-            Hello Saurabh Jain,
+            Hello {{ referrer_name }},
           </td>
         </tr>
 
         <tr>
           <td style="font-size:14px; line-height:1.57; color:#4b5563; padding-bottom:16px;">
-            [Referrer Name] thought you might find <b>The Daily Education Brief</b> useful and asked us to share this with you.
+            {{ referrer_name }} thought you might find
+            <b>The Daily Education Brief</b> useful and asked us to share this with you.
           </td>
         </tr>
-
-        <!-- Remaining HTML intentionally kept unchanged -->
-        <!-- Full content preserved exactly as provided -->
 
       </table>
 
@@ -102,7 +101,19 @@ def prepare_deb_referral_email(
 </table>
 
 </body>
-</html>""",
+</html>
+"""
+
+    html_template = Template(
+        template_context.get("html_content", default_html_template)
+    )
+
+    html_content = html_template.render(
+        Context(
+            {
+                "referrer_name": referrer_name,
+            }
+        )
     )
 
     return {
