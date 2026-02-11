@@ -162,7 +162,8 @@ class EmailSignupController(APIView):
                 "user_full_name": full_name,
                 "user_organization" : organization,
                 "subscribe": bool(subscribe),
-                "access_expiry":access_expiry
+                "access_expiry":access_expiry,
+                "acess_token" :access
 
 
             },
@@ -206,7 +207,8 @@ class EmailLoginController(APIView):
                 "user_email": email,
                 "user_full_name": full_name,
                 "user_organization": user_organization,
-                "access_expiry":access_expiry
+                "access_expiry":access_expiry,
+                "acess_token" :access
             },
             status=status.HTTP_200_OK
         )
