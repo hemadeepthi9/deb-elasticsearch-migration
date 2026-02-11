@@ -7,6 +7,7 @@ Provides newsletter rendering and dispatch functionality.
 import re
 import logging
 from datetime import date
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from django.conf import settings
 from django.template.loader import render_to_string
@@ -128,8 +129,6 @@ class NewsletterService:
             "jobs_list": jobs_list,
         }
 
-        print(context)
-
         # Render using Django template
         return render_to_string("deb/newsletter_email.html", context)
 
@@ -186,6 +185,88 @@ class NewsletterService:
             except Exception as e:
                 failed += len(batch)
                 logger.error(f"Newsletter batch {i // batch_size + 1} exception: {e}")
+
+        return {"total": total, "sent": sent, "failed": failed}
+
+    def get_active_subscriber_count(self):
+        """
+        Fetch active subscriber count.
+        """
+        return DebSubscription.objects.filter(subscription_status=1).count()
+
+    def iter_active_subscriber_batches(self, batch_size=1000):
+        """
+        Yield active subscriber emails in batches without loading all in memory.
+        """
+        qs = DebSubscription.objects.filter(subscription_status=1).values_list(
+            "user_email", flat=True
+        )
+        batch = []
+        for email in qs.iterator(chunk_size=batch_size):
+            if not email:
+                continue
+            batch.append(email)
+            if len(batch) >= batch_size:
+                yield batch
+                batch = []
+        if batch:
+            yield batch
+
+    def send_bulk_newsletter_parallel(
+        self,
+        subject,
+        html,
+        subscriber_batches,
+        max_workers=8,
+    ):
+        """
+        Send newsletter batches concurrently.
+
+        Args:
+            subject: Email subject.
+            html: Email html body.
+            subscriber_batches: Iterable of email batches.
+            max_workers: Number of concurrent sender workers.
+        """
+        from_email = getattr(settings, "SERVER_EMAIL", "noreply@careers360.com")
+        sent = 0
+        failed = 0
+        total = 0
+
+        def _send_batch(batch):
+            response = self.mailer.send_mail_from_mailer_service(
+                subject=subject,
+                html_content=html,
+                text_content="Please view this email in an HTML-compatible client.",
+                from_email=from_email,
+                to=[from_email],
+                bcc=batch,
+            )
+            return response.status_code, len(batch)
+
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = {}
+            for batch in subscriber_batches:
+                batch_len = len(batch)
+                total += batch_len
+                future = executor.submit(_send_batch, batch)
+                futures[future] = batch_len
+
+            for idx, future in enumerate(as_completed(futures.keys()), start=1):
+                try:
+                    status_code, batch_size = future.result()
+                    if status_code in (200, 202):
+                        sent += batch_size
+                    else:
+                        failed += batch_size
+                        logger.error(
+                            "Newsletter parallel batch %s failed: status=%s",
+                            idx,
+                            status_code,
+                        )
+                except Exception as e:
+                    logger.error("Newsletter parallel batch %s exception: %s", idx, e)
+                    failed += futures.get(future, 0)
 
         return {"total": total, "sent": sent, "failed": failed}
 

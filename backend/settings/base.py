@@ -228,8 +228,8 @@ REDIS_CACHE_PREFIX = "deb_cache"
 
 REDIS_MAX_TIMEOUT = 24 * 60 * 60 * 365  # Maximum one year of caching
 IMAGE_BASE_PATH = "https://cache.careers360.mobi/media/"
-# if DEBUG:
-#     IMAGE_BASE_PATH = "https://static-assets.careers360.de/media/"
+if DEBUG:
+    IMAGE_BASE_PATH = "https://static-assets.careers360.de/media/"
 
 ENGLISH_LANGUAGE_ID = 44
 HINDI_LANGUAGE_ID = 66

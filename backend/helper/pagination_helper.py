@@ -24,7 +24,16 @@ class PaginationHelper:
         end = start + page_size
 
         if page_number > math.ceil(total_records / page_size):
-            raise NotFound({"status": "error", "message": "Page Not Found"})
+            # raise NotFound({"status": "error", "message": "Page Not Found"})
+            pagination_format = {
+                "total_records": total_records,
+                "total_page": math.ceil(total_records / page_size),
+                "next_page": None,
+                "prev_page": None,
+                "current_page": page_number,
+                }
+            return pagination_format
+
 
         if end >= total_records:
             next_page = None
