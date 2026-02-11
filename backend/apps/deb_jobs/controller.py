@@ -58,11 +58,21 @@ class DebJobListingAPI(APIView):
         company_id = request.query_params.get("company_id")
         role_id = request.query_params.get("role_id")
         search = request.query_params.get("search")
+        job_types_list = request.query_params.get("job_type", "")
+        location_id = request.query_params.get("location_id")
+
+        job_types = []
+
+        if job_types_list:
+            try:
+                job_types = [int(x.strip()) for x in job_types_list.split(",") if x.strip()]
+            except ValueError:
+                job_types = []
 
 
         page_size = 10
 
-        jobs_data = DebJobsDao.get_all_jobs(company_id=company_id, role_id=role_id, search=search)
+        jobs_data = DebJobsDao.get_all_jobs(company_id=company_id, role_id=role_id, search=search, job_types=job_types, location_id=location_id)
         # print(len(jobs_data))
 
         pagination_helper = PaginationHelper(request=request)
