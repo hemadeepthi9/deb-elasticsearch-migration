@@ -243,7 +243,7 @@ CELERY_TIMEZONE = "Asia/Kolkata"
 CELERY_TASK_TIME_LIMIT = 10
 CELERY_TASK_IGNORE_RESULT = False
 
-
+ 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
@@ -271,7 +271,7 @@ KAFKA_HEARTBEAT_INTERVAL_MS = 5000
 REFERRAL_DAILY_LIMIT = 50          
 REFERRAL_MAX_EMAILS_PER_REQUEST = 5
 REFERRAL_RECENT_DAYS_BLOCK = 7
-
+SERVER_EMAIL = 'mailer@careers360.com'
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
