@@ -3,7 +3,7 @@ import json
 import logging
 from requests_futures.sessions import FuturesSession
 from django.conf import settings
-from backend.urls.service_url import MAILER_SERVICE_URL
+
 
 class MailerService:
     """
@@ -12,6 +12,7 @@ class MailerService:
 
     def __init__(self):
         self.logger = logging.getLogger('django')
+        from backend.urls.service_url import MAILER_SERVICE_URL
         self.session = FuturesSession()
         self.headers = {
             'x-api-key': settings.WEB_API_KEY,
