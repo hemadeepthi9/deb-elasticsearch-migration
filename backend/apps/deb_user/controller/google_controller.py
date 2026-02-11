@@ -119,6 +119,7 @@ def post(self, request, version):
             "organization": organization,
             "subscribe": subscribe,
             "access_expiry": access_expiry,
+            "acess_token" :access
         },
         status=status.HTTP_200_OK
     )
@@ -203,7 +204,8 @@ class GoogleLoginController(APIView):
                 "user_email": email,
                 "user_full_name": full_name,
                 "user_organization": user_organization,
-                "access_expiry":access_expiry
+                "access_expiry":access_expiry,
+                "acess_token" :access
             },
             status=status.HTTP_200_OK
         )
