@@ -86,7 +86,7 @@ class DebJobsDao:
         return jobs
     
     @staticmethod
-    def get_all_jobs(company_id=None, role_id=None, search=None):
+    def get_all_jobs(company_id=None, role_id=None, search=None, job_types=None, location_id=None):
         """
         Get all Jobs
         # """
@@ -110,6 +110,13 @@ class DebJobsDao:
                 Q(company__name__icontains=search) |
                 Q(job_profile__title__icontains=search)
             )
+
+        if job_types:
+            qs = qs.filter(job_type__in=job_types)
+
+        if location_id:
+            qs = qs.filter(location_id=location_id)
+        
 
         qs = qs.annotate(job_type_display=DebJobsDao._get_job_type_case()
             ).values(
