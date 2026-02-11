@@ -9,7 +9,7 @@ import logging
 from rest_framework import status
 from rest_framework.views import APIView
 
-from backend.apps.deb.services.sync_service import SyncService
+
 from backend.helper.custom_permission import ApiKeyPermission
 from backend.helper.response import SuccessResponse, ErrorResponse
 
@@ -33,6 +33,7 @@ class DebLiveSyncAPI(APIView):
     permission_classes = (ApiKeyPermission,)
 
     def post(self, request, version):
+        from backend.apps.deb.services.sync_service import SyncService
 
         # TODO after Domain
 
