@@ -175,7 +175,7 @@ class EmailSignupController(APIView):
             max_age=15552000,
             httponly=True,
             secure=True,
-            samesite="Lax"
+            samesite="None",
         )
         return response
 
@@ -216,7 +216,7 @@ class EmailLoginController(APIView):
      value=access,
      max_age=15552000,
      httponly=True,
-     secure=False,
-     samesite="Lax",
+     secure=True,
+     samesite="None",
     )
         return response
