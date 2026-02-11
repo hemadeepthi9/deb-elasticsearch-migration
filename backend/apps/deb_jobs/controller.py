@@ -61,6 +61,8 @@ class DebJobListingAPI(APIView):
         job_types_list = request.query_params.get("job_type", "")
         location_id = request.query_params.get("location_id")
 
+        job_types = []
+
         if job_types_list:
             try:
                 job_types = [int(x.strip()) for x in job_types_list.split(",") if x.strip()]
