@@ -63,7 +63,7 @@ DEB_TYPE_DICT = {
         'slug': 'job-opportunities',
         'type': 'job',
         'category_relation_id': [],
-        'db_model': 'cnext_job',
+        'db_model': 'deb_job_opening',
     },
 }
 

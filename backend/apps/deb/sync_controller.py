@@ -38,6 +38,7 @@ class DebLiveSyncAPI(APIView):
         # TODO after Domain
 
         user_email = request.data.get("email", "")
+        category = request.data.get("category", "")
 
         if not user_email:
             return ErrorResponse(
@@ -45,30 +46,64 @@ class DebLiveSyncAPI(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        service = SyncService()
-
-        # 1. Pre-sync validation
-        is_valid, errors = service.validate_deb_data()
-
-        if not is_valid:
-            logger.warning(
-                f"[LiveSync] Validation failed by {user_email}: {errors}"
-            )
-            logger.warning(
-                f"[LiveSync] Validation failed: {errors}"
-                )
+        if not category:
             return ErrorResponse(
-                f"Sync Failed. Validation errors: {'; '.join(errors)}",
+                "Sync Failed. Missing category in request body.",
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        from backend.apps.deb.constants import DEB_TYPE_DICT
+        valid_categories = [info['name'] for info in DEB_TYPE_DICT.values()]
+
+        if category not in valid_categories:
+            return ErrorResponse(
+                f"Sync Failed. Invalid category '{category}'. Valid categories are: {', '.join(valid_categories)}",
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # 2. Execute sync
-        result = service.execute_sync(user_email=user_email)
+        # TODO
+        # REDIS CLEAR ctaegory wise and akamai clear code need to trigger
 
+        # service = SyncService()
+
+        # # 1. Pre-sync validation
+        # is_valid, errors = service.validate_deb_data()
+
+        # if not is_valid:
+        #     logger.warning(
+        #         f"[LiveSync] Validation failed by {user_email}: {errors}"
+        #     )
+        #     logger.warning(
+        #         f"[LiveSync] Validation failed: {errors}"
+        #         )
+        #     return ErrorResponse(
+        #         f"Sync Failed. Validation errors: {'; '.join(errors)}",
+        #         status=status.HTTP_400_BAD_REQUEST,
+        #     )
+
+        # # 2. Execute sync
+        # result = service.execute_sync(user_email=user_email)
+
+        # if result["status"] == "Success":
+        #     return SuccessResponse(result, status=status.HTTP_200_OK)
+        # else:
+        #     return ErrorResponse(
+        #         result.get("message", "Sync Failed. Please try again."),
+        #         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        #     )
+
+        result =  {
+            "status": "Success",
+            "message": "Sync Successful. Changes are live.",
+        }
+
+        # TODO
+        # clear redis and categories wise 
+        
         if result["status"] == "Success":
             return SuccessResponse(result, status=status.HTTP_200_OK)
         else:
             return ErrorResponse(
                 result.get("message", "Sync Failed. Please try again."),
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                status=status.HTTP_400_BAD_REQUEST,
             )

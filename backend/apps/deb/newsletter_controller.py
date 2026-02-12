@@ -157,6 +157,10 @@ class NewsletterTestRunAPI(APIView):
     def post(self, request, version):
         email_string = request.data.get("emails", "")
         scheduled_date = request.data.get("scheduled_date")
+        items = request.data.get("items")
+        
+        service = NewsletterService()
+        data = None
 
         # Validate emails
         valid_emails, error = NewsletterService.validate_emails(email_string)
@@ -170,20 +174,53 @@ class NewsletterTestRunAPI(APIView):
         if scheduled_date:
             try:
                 scheduled_date = datetime.strptime(scheduled_date, "%Y-%m-%d").date()
+                data = service.get_newsletter_items(scheduled_date)
             except ValueError:
                 return ErrorResponse(
                     "Invalid date format. Use YYYY-MM-DD.",
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+        elif items:
+             if not isinstance(items, list):
+                 return ErrorResponse(
+                     "Items must be a list of objects.",
+                     status=status.HTTP_400_BAD_REQUEST,
+                 )
+             
+             for index, item in enumerate(items):
+                 content_id = item.get("content_id")
+                 entity_type = item.get("entity_type")
+                 weight = item.get("weight")
 
-        service = NewsletterService()
-        data = service.get_newsletter_items(scheduled_date)
+                 if not content_id or not entity_type or weight is None:
+                     return ErrorResponse(
+                         f"Item at index {index} missing required fields (content_id, entity_type, weight).",
+                         status=status.HTTP_400_BAD_REQUEST,
+                     )
+                
+                 if entity_type not in ["news", "job"]:
+                     return ErrorResponse(
+                         f"Item at index {index} has invalid entity_type '{entity_type}'. Must be 'news' or 'job'.",
+                         status=status.HTTP_400_BAD_REQUEST,
+                     )
 
+                 try:
+                     weight = int(weight)
+                     if weight <= 0:
+                         raise ValueError
+                 except (ValueError, TypeError):
+                     return ErrorResponse(
+                         f"Item at index {index} has invalid weight '{weight}'. Must be a positive integer.",
+                         status=status.HTTP_400_BAD_REQUEST,
+                     )
+
+             data = service.get_newsletter_items_from_payload(items)
+            
         if data is None:
-            return NotFoundResponse(
-                "No newsletter found for the given date.",
-                status=status.HTTP_404_NOT_FOUND,
-            )
+             return NotFoundResponse(
+                 "No newsletter items found.",
+                 status=status.HTTP_404_NOT_FOUND,
+             )
 
         html = service.render_newsletter_html(
             title=data["title"],
