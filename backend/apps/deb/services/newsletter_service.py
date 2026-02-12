@@ -196,6 +196,7 @@ class NewsletterService:
             "main_news": main_news,
             "other_news": other_news,
             "jobs_list": jobs_list,
+            "BASE_URL": settings.BASE_URL,
         }
 
         # Render using Django template
