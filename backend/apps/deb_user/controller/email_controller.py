@@ -13,6 +13,8 @@ from backend.apps.deb_user.utils.otp_email_helper import prepare_otp_email
 from backend.helper.custom_permission import ApiKeyPermission
 from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
 from backend.helper.response import SuccessResponse, ErrorResponse
+from backend.apps.deb_user.utils.prepare_deb_subscription_email import prepare_deb_subscription_email
+
 
 
 class SignupOTPRequestController(APIView):
@@ -168,6 +170,13 @@ class EmailSignupController(APIView):
 
         if subscribe:
             subscription_service.subscribe(full_name)
+            email_data = prepare_deb_subscription_email(
+                    email=email,
+                    template_context={
+                        "subscriber_name": full_name,
+                    }
+                )
+            send_email_task(email_data)
             message = "Sign Up successful and subscribed"
         else:
             message = "Sign Up successful"
