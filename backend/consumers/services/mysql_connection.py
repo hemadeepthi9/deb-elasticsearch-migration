@@ -1,7 +1,15 @@
 import logging
 import traceback
 
-import mysql.connector
+try:
+    import mysql.connector as mysql_connector
+except ModuleNotFoundError:
+    mysql_connector = None
+
+try:
+    import MySQLdb
+except ModuleNotFoundError:
+    MySQLdb = None
 
 from backend import settings
 
@@ -13,20 +21,46 @@ class MysqlDBConnection:
     conn = None
     DB_CONN = {}
 
+    @staticmethod
+    def _connect(db_settings):
+        if mysql_connector is not None:
+            return mysql_connector.connect(
+                host=db_settings.get("HOST"),
+                user=db_settings.get("USER"),
+                password=db_settings.get("PASSWORD"),
+                database=db_settings.get("NAME"),
+                port=db_settings.get("PORT"),
+                autocommit=False,
+            )
+
+        if MySQLdb is not None:
+            connection = MySQLdb.connect(
+                host=db_settings.get("HOST"),
+                user=db_settings.get("USER"),
+                passwd=db_settings.get("PASSWORD"),
+                db=db_settings.get("NAME"),
+                port=int(db_settings.get("PORT") or 3306),
+            )
+            connection.autocommit(False)
+            return connection
+
+        raise ModuleNotFoundError(
+            "No MySQL driver found. Install mysql-connector-python or mysqlclient."
+        )
+
+    @staticmethod
+    def _is_connected(connection):
+        if hasattr(connection, "is_connected"):
+            return connection.is_connected()
+        return bool(getattr(connection, "open", True))
+
     def __init__(self, db="default"):
         db_config = settings.DATABASES
         for db_type in db_config:
             db_settings = db_config[db_type]
             if db_settings.get("NAME") not in self.DB_CONN:
-                self.DB_CONN[
-                    db_settings.get("NAME")
-                ] = mysql.connector.connect(
-                    host=db_settings.get("HOST"),
-                    user=db_settings.get("USER"),
-                    password=db_settings.get("PASSWORD"),
-                    database=db_settings.get("NAME"),
-                    port=db_settings.get("PORT"),
-                    autocommit=False,
+                self.DB_CONN[db_settings.get("NAME")] = self._connect(
+                    db_settings
                 )
         self.db_conn = self.get_db_conn(settings.DATABASES.get(db).get("NAME"))
         self.cursor = self.db_conn.cursor()
@@ -35,7 +69,7 @@ class MysqlDBConnection:
         """returns the db connection obj if exists else error"""
         if self.DB_CONN.get(db) is None:
             raise NotImplementedError("Database not initialised")
-        if not self.DB_CONN.get(db).is_connected():
+        if not self._is_connected(self.DB_CONN.get(db)):
             del self.DB_CONN[db]
             MysqlDBConnection()
         return self.DB_CONN.get(db)
