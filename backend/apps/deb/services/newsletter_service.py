@@ -38,7 +38,7 @@ class NewsletterService:
     # Data Fetching
     # ──────────────────────────────────────────────
 
-    def get_newsletter_items(self, scheduled_date=None):
+    def get_newsletter_items(self, scheduled_date=None, title_override=None):
         """
         Get NewsletterScheduleItem records for a given date.
         Returns (title, news_items, job_items) or None if nothing found.
@@ -54,7 +54,7 @@ class NewsletterService:
             return None
 
         # Get title from first item
-        title = items.first().title
+        title = title_override or items.first().title
 
         news_items = []
         job_items = []
@@ -113,7 +113,7 @@ class NewsletterService:
             "jobs": sorted(job_items, key=lambda x: x["rank"]),
         }
 
-    def get_newsletter_items_from_payload(self, items_payload):
+    def get_newsletter_items_from_payload(self, items_payload, title_override=None):
         """
         Get newsletter items from a provided list of dicts.
         payload example:
@@ -126,7 +126,7 @@ class NewsletterService:
         job_items = []
         
         # Default title since payload doesn't provide it
-        title = "Newsletter Preview"
+        title = title_override or "Newsletter Preview"
 
         for item in items_payload:
             entity_type = item.get("entity_type")
