@@ -31,7 +31,7 @@
                         
                             <!-- MAIN NEWS SECTION -->
                             {% if main_news %}
-                            <a href="https://news.careers360.com/{{ main_news.slug }}" target="_blank" style="text-decoration:none;color:inherit;display:block">                        
+                            <a href="{{ main_news.slug }}" target="_blank" style="text-decoration:none;color:inherit;display:block">                        
                                 <div style="border-radius: 20px;">
                                     <img src="{{ main_news.image }}" style="width:100%;height: auto;min-height:200px;object-fit:cover;border-radius:20px;" alt="main news">
                                 </div> 
@@ -61,7 +61,7 @@
               
                             <!-- OTHER NEWS LOOP -->
                             {% for news in other_news %}
-                            <a href="https://news.careers360.com/{{ news.slug }}" target="_blank" style="text-decoration:none;color:inherit;display:block">
+                            <a href="{{ news.slug }}" target="_blank" style="text-decoration:none;color:inherit;display:block">
                                 <div style="padding: 14px;border: solid 1px rgba(229, 229, 240, 0.6);background-color: rgba(241, 243, 255, 0.3);border-radius: 12px;margin-top: 12px;">
                                     <p style="font-size: 14px;color: #393e5c;line-height: 1.57;margin: 0;font-weight: bold;padding-bottom: 6px;">
                                         {{ news.title }}
@@ -104,7 +104,7 @@
                                 We’d love to hear from you! Write to us at&nbsp;
                               </p>
                               <p style="font-family: Arial;font-size: 16px;line-height: 1.38;text-align: center;color: #606060;margin: 0;">
-                                <a href="mailto:news@careers360.com" style="color: #3772e5;text-decoration: none">news@careers360.com</a>&nbsp;with your suggestions or thoughts.
+                                <a href="mailto:info@careers360.com" style="color: #3772e5;text-decoration: none">info@careers360.com</a>&nbsp;with your suggestions or thoughts.
                               </p>
                             </div>
 
