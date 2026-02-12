@@ -82,26 +82,29 @@ def dispatch_daily_newsletter(
         logger.info(f"{log_prefix} No newsletter scheduled for today.")
         return {"status": "skipped", "reason": "No newsletter scheduled for today."}
 
+    # print(items)
+
     # Check status of first item (representative of the group)
     first_item = items.first()
     current_status = first_item.status
 
+    # print(first_item.status)
     if not force:
-        if current_status == "Draft":
+        if current_status == "draft":
             logger.warning(
                 f"{log_prefix} Newsletter found but status is Draft. Not sent."
             )
             return {"status": "skipped", "reason": "Newsletter status is Draft."}
 
-        if current_status == "Sent":
+        if current_status == "sent":
             logger.info(f"{log_prefix} Newsletter already sent.")
             return {"status": "skipped", "reason": "Newsletter already sent."}
 
-        if current_status == "Sending":
+        if current_status == "sending":
             logger.warning(f"{log_prefix} Newsletter is currently being sent.")
             return {"status": "skipped", "reason": "Newsletter is currently being sent."}
 
-        if current_status != "Scheduled":
+        if current_status != "scheduled":
             logger.warning(
                 f"{log_prefix} Unexpected newsletter status: {current_status}"
             )
@@ -136,7 +139,7 @@ def dispatch_daily_newsletter(
 
         if data is None:
             if not is_test_mode:
-                items.update(status="Failed")
+                items.update(status="failed")
             logger.error(f"{log_prefix} Failed to fetch newsletter content")
             return {"status": "failed", "reason": "No content found"}
 
@@ -146,6 +149,11 @@ def dispatch_daily_newsletter(
             news_list=data["news"],
             jobs_list=data["jobs"],
         )
+        # print(html)
+
+        # if settings.DEBUG:
+        #     from backend.apps.deb.tasks.html_helper import write_debug_html
+        #     write_debug_html(html)
 
         if is_test_mode:
             response = service.send_test_email(
@@ -198,6 +206,7 @@ def dispatch_daily_newsletter(
         max_workers = int(max_workers or getattr(settings, "NEWSLETTER_BULK_MAX_WORKERS", 8))
         subscriber_batches = service.iter_active_subscriber_batches(batch_size=batch_size)
 
+
         # 6. Send in parallel batches for high-volume sends
         result = service.send_bulk_newsletter_parallel(
             subject=data["title"],
@@ -211,14 +220,14 @@ def dispatch_daily_newsletter(
         duration = (end_time - start_time).total_seconds()
 
         if result["failed"] == 0:
-            items.update(status="Sent", sent_at=end_time)
+            items.update(status="sent", sent_at=end_time)
             logger.info(
                 f"{log_prefix} Successfully sent to {result['sent']}/{result['total']} "
                 f"subscribers in {duration:.1f}s"
             )
         else:
             # Partial failure — still mark as sent but log errors
-            items.update(status="Sent", sent_at=end_time)
+            items.update(status="sent", sent_at=end_time)
             logger.warning(
                 f"{log_prefix} Partial delivery: sent={result['sent']}, "
                 f"failed={result['failed']}, total={result['total']}, "

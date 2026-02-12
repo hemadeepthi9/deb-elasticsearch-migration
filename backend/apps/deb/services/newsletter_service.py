@@ -60,6 +60,8 @@ class NewsletterService:
         job_items = []
 
         for item in items:
+            # print('..........news.id...',item.entity_id)
+            # print('..........news.entity_type...',item.entity_type)
             if item.entity_type == "news":
                 try:
                     news_image = None
@@ -87,7 +89,11 @@ class NewsletterService:
                     
                     job = DEBJobOpening.objects.get(id=item.entity_id)
 
-                    job_location = job.location.loc_string if getattr(job, "location", "") else None
+                    # print(job)
+                    # print(job.location)
+                    # print(job.location.loc_string)
+
+                    job_location = job.location.loc_string if job.location else None
 
                     job_items.append({
                         "rank": item.weight,
@@ -99,6 +105,7 @@ class NewsletterService:
                     })
                 except DEBJobOpening.DoesNotExist:
                     logger.warning(f"Job id={item.entity_id} not found for newsletter")
+                    continue
 
         return {
             "title": title,
@@ -234,6 +241,13 @@ class NewsletterService:
         total = 0
 
         def _send_batch(batch):
+            # if settings.DEBUG:
+            #     print("="*100)
+            #     print(batch)
+            #     batch += ["temojon409@newtrea.com",'sudhir.kumar@careers360.com']
+            #     print(batch)
+            #     print("+"*100)
+
             response = self.mailer.send_mail_from_mailer_service(
                 subject=subject,
                 html_content=html,
