@@ -6,8 +6,10 @@ class AccountService:
     def __init__(self, email: str):
         self.email = email
 
-    def exists(self) -> bool:
-        return DebUser.objects.filter(email=self.email).exists()
+    def exists(self):
+     user = DebUser.objects.filter(email=self.email).first()
+     return user is not None, user.full_name if user else None
+
     
     def signupexists(self):
      user = DebUser.objects.filter(email=self.email).values(
@@ -22,7 +24,7 @@ class AccountService:
      if status is None:
         return False, status
 
-     return True, status
+     return True, status , 
 
 
     def get(self):

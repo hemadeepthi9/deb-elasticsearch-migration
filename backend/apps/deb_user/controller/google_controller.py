@@ -173,18 +173,21 @@ class GoogleLoginController(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        
         account_service = AccountService(email)
+        exists, full_name = account_service.exists()
 
-        if not account_service.exists():
-            return SuccessResponse(
-                {
-                    "status": "success",
-                    "new_user": True,
-                    "message": "Account does not exist. Please provide organization and complete signup.",
-                    "user_email": email,
-                },
-                status=status.HTTP_200_OK
-            )
+        if not exists:
+         return SuccessResponse(
+        {
+            "status": "success",
+            "new_user": True,
+            "message": "Account does not exist. Please provide organization and complete signup.",
+            "user_email": email,
+        },
+        status=status.HTTP_200_OK
+    )
+
 
         service = GoogleAuthService(email)
 
