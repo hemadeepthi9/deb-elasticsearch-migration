@@ -185,19 +185,24 @@ class NewsletterScheduleItem(models.Model):
     status = Draft , Schedule , Sent
     '''
 
-    ENTITY_TYPE_CHOICES = (
-        ("news", "News"),
-        ("job", "Job"),
-    )
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('scheduled', 'Scheduled'),
+        ('sent', 'Sent'),
+    ]
+
+    ENTITY_TYPE_CHOICES = [
+        ('news', 'News'),
+		('report', 'Report'),
+        ('job', 'Job'),
+    ]
+
 
     title = models.CharField(max_length=255)
     scheduled_date = models.DateField()
     status = models.CharField(max_length=255, null=True, blank=True)
+    entity_type = models.CharField(max_length=255, null=True, blank=True)
 
-    entity_type = models.CharField(
-        max_length=10,
-        choices=ENTITY_TYPE_CHOICES
-    )
     entity_id = models.PositiveIntegerField()
 
     weight = models.PositiveSmallIntegerField()

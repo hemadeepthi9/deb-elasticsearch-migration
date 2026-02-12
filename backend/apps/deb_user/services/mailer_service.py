@@ -32,6 +32,7 @@ class MailerService:
         attachment=None,
         body_fields=None
     ):
+        print(to)
         """
         Sends email using the mailer service.
 
@@ -69,7 +70,8 @@ class MailerService:
         except Exception as e:
             self.logger.error("Email context not JSON serializable: %s", e)
             raise
-
+        
+        print(to)
         # Send async
         future = self.session.post(self.api_url, json=context, headers=self.headers)
         response = future.result()
