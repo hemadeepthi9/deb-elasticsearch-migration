@@ -73,7 +73,14 @@ class SignupOTPRequestController(APIView):
                 source_url=source_url
             )
 
-        email_data = prepare_otp_email(email, result)
+        email_data = prepare_otp_email(
+        email=email,
+        otp=result,
+        template_context={
+        "user_name": full_name
+      }
+)
+
         send_email_task(email_data)
 
         return SuccessResponse(
@@ -93,14 +100,18 @@ class LoginOTPRequestController(APIView):
         email = request.data.get("email")
         
         account_service = AccountService(email)
-        if not account_service.exists():
-            return SuccessResponse(
-                {
-                    "status": "error",
-                    "message": "Account does not exist"
-                },
-                status=status.HTTP_200_OK
-            )
+
+        exists, full_name = account_service.exists()
+
+        if not exists:
+         return SuccessResponse(
+        {
+            "status": "error",
+            "message": "Account does not exist"
+        },
+        status=status.HTTP_200_OK
+    )
+
 
         redis_service = EmailOTPRedisService(email)
         success, result = redis_service.set_otp()
@@ -111,7 +122,14 @@ class LoginOTPRequestController(APIView):
                 status=status.HTTP_429_TOO_MANY_REQUESTS
             )
 
-        email_data = prepare_otp_email(email, result)
+        email_data = prepare_otp_email(
+        email=email,
+        otp=result,
+        template_context={
+        "user_name": full_name
+      }
+)
+
         send_email_task(email_data)
 
         return SuccessResponse(
@@ -162,7 +180,8 @@ class EmailSignupController(APIView):
                 "user_full_name": full_name,
                 "user_organization" : organization,
                 "subscribe": bool(subscribe),
-                "access_expiry":access_expiry
+                "access_expiry":access_expiry,
+                "acess_token" :access
 
 
             },
@@ -206,7 +225,8 @@ class EmailLoginController(APIView):
                 "user_email": email,
                 "user_full_name": full_name,
                 "user_organization": user_organization,
-                "access_expiry":access_expiry
+                "access_expiry":access_expiry,
+                "acess_token" :access
             },
             status=status.HTTP_200_OK
         )

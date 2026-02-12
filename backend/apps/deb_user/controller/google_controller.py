@@ -119,18 +119,21 @@ def post(self, request, version):
             "organization": organization,
             "subscribe": subscribe,
             "access_expiry": access_expiry,
+            "acess_token" :access
         },
         status=status.HTTP_200_OK
     )
 
     response.set_cookie(
-        "access",
-        access,
-        max_age=15552000,
-        httponly=True,
-        secure=True,
-        samesite="Lax"
-    )
+    key="access",
+    value=access,
+    max_age=15552000,
+    httponly=True,
+    secure=True,          
+    samesite="None",      
+    path="/",
+)
+
 
     return response
 
@@ -170,18 +173,21 @@ class GoogleLoginController(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        
         account_service = AccountService(email)
+        exists, full_name = account_service.exists()
 
-        if not account_service.exists():
-            return SuccessResponse(
-                {
-                    "status": "success",
-                    "new_user": True,
-                    "message": "Account does not exist. Please provide organization and complete signup.",
-                    "user_email": email,
-                },
-                status=status.HTTP_200_OK
-            )
+        if not exists:
+         return SuccessResponse(
+        {
+            "status": "success",
+            "new_user": True,
+            "message": "Account does not exist. Please provide organization and complete signup.",
+            "user_email": email,
+        },
+        status=status.HTTP_200_OK
+    )
+
 
         service = GoogleAuthService(email)
 
@@ -201,18 +207,21 @@ class GoogleLoginController(APIView):
                 "user_email": email,
                 "user_full_name": full_name,
                 "user_organization": user_organization,
-                "access_expiry":access_expiry
+                "access_expiry":access_expiry,
+                "acess_token" :access
             },
             status=status.HTTP_200_OK
         )
 
         response.set_cookie(
-        key="access",
-        value=access,
-        max_age=15552000,
-        httponly=True,
-        secure=False,
-        samesite="Lax",
-         )
+    key="access",
+    value=access,
+    max_age=15552000,
+    httponly=True,
+    secure=True,          
+    samesite="None",      
+    path="/",
+)
+
 
         return response
