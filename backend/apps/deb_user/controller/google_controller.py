@@ -10,9 +10,9 @@ from backend.apps.deb_user.services.account_service import AccountService
 from backend.helper.custom_permission import ApiKeyPermission
 from backend.apps.deb_user.validators.name_validator import validate_name
 from backend.apps.deb_user.validators.organization_name_validator import validate_organization
-
 from backend.helper.response import SuccessResponse, ErrorResponse
-
+from backend.apps.deb_user.utils.prepare_deb_subscription_email import prepare_deb_subscription_email
+from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
 GOOGLE_CLIENT_ID = settings.GOOGLE_CLIENT_ID
 
 
@@ -45,7 +45,7 @@ def post(self, request, version):
             str(e),
             status=status.HTTP_400_BAD_REQUEST
         )
-
+    
    
     try:
         idinfo = id_token.verify_oauth2_token(
@@ -103,6 +103,13 @@ def post(self, request, version):
 
     if subscribe:
         subscription_service.subscribe(full_name)
+        email_data = prepare_deb_subscription_email(
+                    email=email,
+                    template_context={
+                        "subscriber_name": full_name,
+                    }
+                )
+        send_email_task(email_data)
         message = "Sign Up successful and subscribed"
         subscribe = True
     else:
