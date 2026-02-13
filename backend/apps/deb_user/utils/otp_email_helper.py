@@ -132,7 +132,7 @@ def prepare_otp_email(email: str, otp, template_context: dict = None) -> dict:
               </table>
 
               <div style="font-size:14px; letter-spacing:1.68px; line-height:1.57; color:#c1ddfc;">
-                Thanks for Subscribing!
+                Thanks for showing interest!
               </div>
 
               <table width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -158,8 +158,8 @@ def prepare_otp_email(email: str, otp, template_context: dict = None) -> dict:
           <!-- Message -->
           <tr>
             <td class="padding-mobile" style="padding:16px 20px 0px 20px; font-size:14px; line-height:1.57; color:#4b5563;">
-              Thanks for subscribing to
-              <span style="font-weight:bold; color:#1f2937;">The Daily Education Brief</span> <span style="display:inline-block; margin-left:2px; vertical-align:-2px">🎉</span>. Please verify your email address to start receiving it daily.
+              Thanks for showing interest to
+              <span style="font-weight:bold; color:#1f2937;">The Daily Education Brief</span> <span style="display:inline-block; margin-left:2px; vertical-align:-2px">🎉</span>. Please verify your email address using below verification code.
             </td>
           </tr>
 
@@ -192,7 +192,7 @@ def prepare_otp_email(email: str, otp, template_context: dict = None) -> dict:
 
           <tr>
             <td class="padding-mobile" style="padding:20px 20px 0px 20px; font-size:14px; line-height:1.57; color:#4b5563;">
-              If you didn’t request this subscription, you can safely ignore this email.
+              If you didn’t request this, you can safely ignore this email.
             </td>
           </tr>
 

@@ -79,7 +79,8 @@ class SignupOTPRequestController(APIView):
         email=email,
         otp=result,
         template_context={
-        "user_name": full_name
+        "user_name": full_name,
+        "subject": "Your Sign Up Verification Code for The Daily Education Brief"
       }
 )
 
@@ -125,12 +126,15 @@ class LoginOTPRequestController(APIView):
             )
 
         email_data = prepare_otp_email(
-        email=email,
-        otp=result,
-        template_context={
-        "user_name": full_name
-      }
+    email=email,
+    otp=result,
+    template_context={
+        "user_name": full_name,
+        "subject": "Your Sign In Verification Code for The Daily Education Brief"
+    }
 )
+
+
 
         send_email_task(email_data)
 
