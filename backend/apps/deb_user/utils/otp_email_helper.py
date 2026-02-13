@@ -150,7 +150,7 @@ def prepare_otp_email(email: str, otp, template_context: dict = None) -> dict:
           <tr>
             <td class="padding-mobile" style="padding:20px 20px 0px 20px;">
               <p style="margin:0; font-weight:bold; font-size:16px; line-height:1.38; color:#1f2937;">
-               hello  {user_name},
+               Hello  {user_name},
               </p>
             </td>
           </tr>
@@ -159,8 +159,7 @@ def prepare_otp_email(email: str, otp, template_context: dict = None) -> dict:
           <tr>
             <td class="padding-mobile" style="padding:16px 20px 0px 20px; font-size:14px; line-height:1.57; color:#4b5563;">
               Thanks for subscribing to
-              <span style="font-weight:bold; color:#1f2937;">The Daily Education Brief</span> 🎉.
-              Please verify your email address to start receiving it daily.
+              <span style="font-weight:bold; color:#1f2937;">The Daily Education Brief</span> <span style="display:inline-block; margin-left:2px; line-height:14px;margin-bottom: -3px;">🎉</span>. Please verify your email address to start receiving it daily.
             </td>
           </tr>
 
