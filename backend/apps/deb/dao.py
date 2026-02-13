@@ -312,7 +312,7 @@ class DebEbookDao:
             is_deb_report=True
         ).exists()
 
-class ReportDao:
+class DebEbookDownloadDao:
 
     @staticmethod
     def send_report_email(report_id: int, email: str):
@@ -338,10 +338,7 @@ class ReportDao:
         if report_data.get('pdf_upload'):
             report_link = get_pdf_url(report_data['pdf_upload'])
 
-        # print(report_image)
-        # print(report_link)
-
-        email_data = ReportDao.prepare_report_email(username, email, report_name, report_image, report_link)
+        email_data = DebEbookDownloadDao.prepare_report_email(username, email, report_name, report_image, report_link)
 
         mailer = MailerService()
 
@@ -373,8 +370,6 @@ class ReportDao:
         }
 
         html_content = render_to_string("deb/report_download.html", context)
-        
-        # print(html_content)
 
         text_content = (
             f"Hello {context['user_name']},\n\n"

@@ -19,36 +19,6 @@ from django.db.models import Case, When, Value, CharField
 from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
 from backend.apps.deb_jobs.dao import DebJobsDao, DebLocationDao
 
-
-# class DebJobListingAPI(APIView):
-#     """API for listing DEB Jobs with pagination support and Redis caching."""
-#     permission_classes = (ApiKeyPermission,)
-
-#     def get(self, request, version, format=None):
-
-#         job_type_case = Case(
-#             *[
-#                 When(job_type=choice[0], then=Value(choice[1]))
-#                 for choice in DEBJobOpening.JOB_TYPE_CHOICES
-#             ],
-#             output_field=CharField(),
-#         )
-
-#         jobs_data = DEBJobOpening.objects.filter(status=True, application_link__isnull=False
-#                                                 #  ).select_related('company', 'job_profile'
-#                                                  ).annotate(job_type_display=job_type_case
-#                                                  ).order_by(F('weight').asc(nulls_last=True), '-updated_at'
-#                                                  ).values('id', 'company_id', 'company__name', 'company__logo', 'job_profile__title', 'job_type_display', 'location__loc_string', 'application_link')
-
-#         # response = {"msg" : "testing"}
-#         response = list(jobs_data)
-    
-
-
-#         return SuccessResponse(response, status=status.HTTP_200_OK)
-    
-
-
 class DebJobListingAPI(APIView):
     """API for listing DEB Jobs with pagination support and Redis caching."""
     permission_classes = (ApiKeyPermission,)
@@ -137,13 +107,13 @@ class DebLocationSearchAPI(APIView):
     permission_classes = (ApiKeyPermission,)
 
     def get(self, request, version, format=None):
-        q=request.GET.get("q")
-        states=request.GET.get("states")
-        page_size=int(request.GET.get("page_size", 30))
-        page_number=int(request.GET.get("page_number", 1))
-        city_limit=request.GET.get("city_limit")
-        state_limit=request.GET.get("state_limit")
-        current_location=request.GET.get("current_location")
+        q=request.query_params.get("q")
+        states=request.query_params.get("states")
+        page_size=int(request.query_params.get("page_size", 30))
+        page_number=int(request.query_params.get("page_number", 1))
+        city_limit=request.query_params.get("city_limit")
+        state_limit=request.query_params.get("state_limit")
+        current_location=request.query_params.get("current_location")
 
         try:
             data = DebLocationDao.get_location_data(q=q, states=states, page_size=page_size, page_number=page_number, city_limit=city_limit, state_limit=state_limit, current_location=current_location)

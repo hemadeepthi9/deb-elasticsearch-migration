@@ -13,11 +13,10 @@ from backend.helper.response import SuccessResponse
 from backend.helper.pagination_helper import PaginationHelper
 
 from backend.apps.deb.constants import DEB_TYPE_DICT, get_deb_tab_by_slug, get_category_slug_for_news
-from backend.apps.deb.dao import DebNewsDao, DebEbookDao
+from backend.apps.deb.dao import DebNewsDao, DebEbookDao, DebEbookDownloadDao
 from backend.apps.deb.serializers import DebNewsSerializer, DebReportSerializer
 from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
 from backend.apps.deb_jobs.dao import DebJobsDao
-from backend.apps.deb.dao import ReportDao
 
 
 class DebNewsListingAPI(APIView):
@@ -316,7 +315,7 @@ class DebReportDownload(APIView):
             )
 
         try:
-            success, message = ReportDao.send_report_email(report_id, user_email)
+            success, message = DebEbookDownloadDao.send_report_email(report_id, user_email)
 
             if not success:
                 return SuccessResponse(
