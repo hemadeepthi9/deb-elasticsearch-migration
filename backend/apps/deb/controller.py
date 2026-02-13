@@ -17,6 +17,7 @@ from backend.apps.deb.dao import DebNewsDao, DebEbookDao
 from backend.apps.deb.serializers import DebNewsSerializer, DebReportSerializer
 from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
 from backend.apps.deb_jobs.dao import DebJobsDao
+from backend.apps.deb.dao import ReportDao
 
 
 class DebNewsListingAPI(APIView):
@@ -294,3 +295,34 @@ class DebHomePageAPI(APIView):
         cache_service.set_home_page_data(response)
         return SuccessResponse(response, status=status.HTTP_200_OK)
 
+class DebReportDownload(APIView):
+    """
+    To get Career Guide Mail
+
+    EndPoint : api/<int:version>/career/guide
+ 
+    """
+    permission_classes = (ApiKeyPermission,)
+
+    def get(self, request, version, format=None, **kwargs):
+
+        user_email = request.query_params.get("user_email")
+        report_id = request.query_params.get("report_id")
+
+        # report_id = 5
+        # user_email = 'khushi.tech@careers360.in'
+
+        
+        try:
+            data = ReportDao.send_report_email(report_id, user_email)
+
+            return SuccessResponse(
+                "Report email sent successfully.",
+                status=status.HTTP_200_OK
+            )
+
+        except Exception as error:
+            print(error)
+            return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
+         
+         

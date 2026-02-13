@@ -21,6 +21,8 @@ Ebook = article_model.Ebook
 NewsletterScheduleItem = article_model.NewsletterScheduleItem
 from backend.apps.deb.constants import DEB_TYPE_DICT
 from django.utils.timezone import now
+from backend.apps.deb_user.services.mailer_service import MailerService
+from django.conf import settings
 
 # Check environment variable
 USE_DB_UTILITY = os.getenv("USE_DB_UTILITY", "false").lower() == "true"
@@ -306,3 +308,115 @@ class DebEbookDao:
             language_id=44,
             is_deb_report=True
         ).exists()
+
+class ReportDao:
+
+    @staticmethod
+    def send_report_email(report_id: int, email: str):
+        """
+        Prepares and sends report email using MailerService.
+        """
+
+        email_data = ReportDao.prepare_report_email(report_id, email)
+
+        mailer = MailerService()
+
+        return mailer.send_mail_from_mailer_service(
+            subject=email_data["subject"],
+            html_content=email_data["html_content"],
+            text_content=email_data["text_content"],
+            from_email=email_data["from_email"],
+            to=email_data["to"],
+            attachment=email_data["attachment"],
+        )
+        
+
+    @staticmethod
+    def prepare_report_email(report_id: int, email: str) -> dict:
+        """
+        Prepares email payload for report.
+        """
+ 
+
+        report_name = 'GATE 2012 Metallurgical Engineering Previous Year Paper'
+        report_link = 'https://static-assets.careers360.de/media/private/ebooks/pdf/2026/Feb/3/JEE-Main-2025-Sample-Paper-Mock-Test-Nurture.pdf'  # adjust if using FileField
+
+        context = {
+            "user_name": "User",
+            "report_name": report_name,
+            "report_link": report_link,
+            "subject": f"Test 2 - Email Report"
+        }
+
+        html_content =  """
+        <!DOCTYPE html>
+<html>
+<body style="font-family: Arial; background:#f4f6fb; padding:20px;">
+
+<table width="600" align="center" bgcolor="#ffffff" style="padding:24px; border-radius:8px;">
+    
+    <tr>
+        <td>
+            <h2>Your Report is Ready 📊</h2>
+
+            <p>Hello khushi,</p>
+
+            <p>
+                Your requested report <strong> </strong>
+                is now ready for download.
+            </p>
+
+            <p>
+                Click below to access it:
+            </p>
+
+            <a href=" "
+               style="display:inline-block;
+                      padding:12px 18px;
+                      background:#2455d1;
+                      color:#fff;
+                      border-radius:6px;
+                      text-decoration:none;">
+                Download Report
+            </a>
+
+            <br><br>
+
+            <p>If you did not request this report, please ignore this email.</p>
+
+            <p>
+                Regards,<br>
+                <strong>Your Team</strong>
+            </p>
+
+        </td>
+    </tr>
+
+</table>
+
+</body>
+</html>
+        """
+
+        text_content = (
+            f"Hello {context['user_name']},\n\n"
+            f"Your report '{report_name}' is ready.\n"
+            f"Download it here: {report_link}\n\n"
+            f"If you didn’t request this, please ignore this email."
+        )
+
+        return {
+            "subject": context["subject"],
+            "from_email": settings.SERVER_EMAIL,
+            "to": [email],
+            "html_content": html_content,
+            "text_content": text_content,
+            "attachment": {
+                "link": report_link,
+                "name": f"{report_name}.pdf"
+            }
+        }
+    
+    
+            
+      
