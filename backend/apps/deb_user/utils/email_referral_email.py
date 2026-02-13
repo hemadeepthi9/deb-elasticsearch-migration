@@ -110,7 +110,7 @@ def prepare_deb_referral_email(
         <!-- Intro -->
         <tr>
           <td style="font-size:14px; line-height:1.57; color:#4b5563; padding-bottom:16px;">
-            {{ referrer_name }} thought you might find <b>The Daily Education Brief</b> useful and asked us to share this with you.
+            You have been referred to the <b>Daily Education Brief</b> useful and asked us to share this with you.
           </td>
         </tr>
 
