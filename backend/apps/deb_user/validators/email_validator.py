@@ -31,6 +31,5 @@ def validate_email(email: str):
         raise ValidationError("Invalid Email. Please update.")
 
     # Split domain part and check invalid domains via service
-    domain = email.split("@")[-1]
-    if EmailValidationService.is_invalid_domain(domain):
-        raise ValidationError("Invalid Email. Not Allowed")
+    if EmailValidationService.is_blocked_email(email):
+        raise ValidationError("Invalid email. Not allowed.")

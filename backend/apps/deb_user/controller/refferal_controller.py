@@ -44,7 +44,12 @@ class ReferralCreateAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        
+        status_code = (
+            status.HTTP_200_OK
+            if result.get("message") == "All referred users are already subscribed"
+            else status.HTTP_201_CREATED
+        )
+
         return SuccessResponse(
             {
                 "status": "success",
@@ -53,5 +58,7 @@ class ReferralCreateAPIView(APIView):
                 "created": result["created"],
                 "updated": result["updated"],
             },
-            status=status.HTTP_201_CREATED
+            status=status_code
         )
+
+

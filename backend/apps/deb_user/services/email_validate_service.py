@@ -1,20 +1,20 @@
-# backend/apps/deb_user/services/email_service.py
+from django.core.exceptions import ValidationError
+from backend.apps.deb_user.models.deb_blocked_emails_model import DebBlockedEmail
 
-from backend.apps.deb_user.models.deb_invalid_domain_model import DebEmailInvalidDomain
 
 class EmailValidationService:
     @staticmethod
-    def is_invalid_domain(domain: str) -> bool:
+    def is_blocked_email(email: str) -> bool:
         """
-        Check if the given domain exists in the invalid domains table.
-        
-        Args:
-            domain (str): The domain part of the email to check.
-        
-        Returns:
-            bool: True if domain is invalid, False otherwise.
-        """
-        if not domain:
-            return False  # Empty domain is not handled here, validation elsewhere
+        Check if the given email exists in the blocked emails table.
 
-        return DebEmailInvalidDomain.objects.filter(domain__iexact=domain).exists()
+        Args:
+            email (str): Full email address to check.
+
+        Returns:
+            bool: True if email is blocked, False otherwise.
+        """
+        if not email:
+            return False  # Email format validation handled elsewhere
+
+        return DebBlockedEmail.objects.filter(email__iexact=email).exists()

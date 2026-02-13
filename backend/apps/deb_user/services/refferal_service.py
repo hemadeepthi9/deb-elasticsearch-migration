@@ -141,7 +141,7 @@ def process_referrals(referral_email, referred_emails):
 
     if not final_emails:
         return {
-            "success": False,
+            "success": True,
             "message": "All referred users are already subscribed",
             "created": 0,
             "updated": 0,
