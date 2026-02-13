@@ -297,9 +297,9 @@ class DebHomePageAPI(APIView):
 
 class DebReportDownload(APIView):
     """
-    To get Career Guide Mail
+    To get DEB Report Download mail.
 
-    EndPoint : api/<int:version>/career/guide
+    EndPoint : api/<int:version>/deb/report-download
  
     """
     permission_classes = (ApiKeyPermission,)
@@ -309,15 +309,23 @@ class DebReportDownload(APIView):
         user_email = request.query_params.get("user_email")
         report_id = request.query_params.get("report_id")
 
-        # report_id = 5
-        # user_email = 'khushi.tech@careers360.in'
+        if not user_email or not report_id:
+            return SuccessResponse(
+                "Missing required query parameters: user_email and report_id",
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        
         try:
-            data = ReportDao.send_report_email(report_id, user_email)
+            success, message = ReportDao.send_report_email(report_id, user_email)
+
+            if not success:
+                return SuccessResponse(
+                    message,
+                    status=status.HTTP_400_BAD_REQUEST
+                )
 
             return SuccessResponse(
-                "Report email sent successfully.",
+                message,
                 status=status.HTTP_200_OK
             )
 
