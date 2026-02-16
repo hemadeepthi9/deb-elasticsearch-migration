@@ -48,4 +48,9 @@ urlpatterns = [
         job_api_view.DebLocationSearchAPI.as_view(),
         name="deb.location-search-api",
     ),
+    path(
+        "api/<int:version>/deb/report-download",
+        deb_api_views.DebReportDownload.as_view(),
+        name="deb.report-download-api",
+    ),
 ]

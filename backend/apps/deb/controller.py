@@ -13,7 +13,7 @@ from backend.helper.response import SuccessResponse
 from backend.helper.pagination_helper import PaginationHelper
 
 from backend.apps.deb.constants import DEB_TYPE_DICT, get_deb_tab_by_slug, get_category_slug_for_news
-from backend.apps.deb.dao import DebNewsDao, DebEbookDao
+from backend.apps.deb.dao import DebNewsDao, DebEbookDao, DebEbookDownloadDao
 from backend.apps.deb.serializers import DebNewsSerializer, DebReportSerializer
 from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
 from backend.apps.deb_jobs.dao import DebJobsDao
@@ -294,3 +294,42 @@ class DebHomePageAPI(APIView):
         cache_service.set_home_page_data(response)
         return SuccessResponse(response, status=status.HTTP_200_OK)
 
+class DebReportDownload(APIView):
+    """
+    To get DEB Report Download mail.
+
+    EndPoint : api/<int:version>/deb/report-download
+ 
+    """
+    permission_classes = (ApiKeyPermission,)
+
+    def get(self, request, version, format=None, **kwargs):
+
+        user_email = request.query_params.get("user_email")
+        report_id = request.query_params.get("report_id")
+
+        if not user_email or not report_id:
+            return SuccessResponse(
+                "Missing required query parameters: user_email and report_id",
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            success, message = DebEbookDownloadDao.send_report_email(report_id, user_email)
+
+            if not success:
+                return SuccessResponse(
+                    message,
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            return SuccessResponse(
+                message,
+                status=status.HTTP_200_OK
+            )
+
+        except Exception as error:
+            print(error)
+            return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
+         
+         

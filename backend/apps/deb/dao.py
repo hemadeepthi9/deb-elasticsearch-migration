@@ -21,6 +21,11 @@ Ebook = article_model.Ebook
 NewsletterScheduleItem = article_model.NewsletterScheduleItem
 from backend.apps.deb.constants import DEB_TYPE_DICT
 from django.utils.timezone import now
+from backend.apps.deb_user.services.mailer_service import MailerService
+from django.conf import settings
+from django.template.loader import render_to_string
+from backend.apps.deb_user.models.deb_user_model import DebUser
+from backend.apps.deb.constants import get_image_url, get_pdf_url
 
 # Check environment variable
 USE_DB_UTILITY = os.getenv("USE_DB_UTILITY", "false").lower() == "true"
@@ -306,3 +311,85 @@ class DebEbookDao:
             language_id=44,
             is_deb_report=True
         ).exists()
+
+class DebEbookDownloadDao:
+
+    @staticmethod
+    def send_report_email(report_id: int, email: str):
+        """
+        Prepares and sends report email using MailerService.
+        """
+
+        username = DebUser.objects.filter(email=email, auth_verification_status=2, is_active=True).values_list('full_name', flat=True).first()
+        # print('username---',username)
+
+        report_data = Ebook.objects.filter(id=report_id, status='Published', language_id=44, is_deb_report=True).values('title', 'image_upload', 'pdf_upload').first()
+
+        if not username or not report_data:
+            return False, "Either user or report data is missing."
+             
+        report_name = report_data.get('title')
+
+        # Process image URL
+        if report_data.get('image_upload'):
+            report_image = get_image_url(report_data['image_upload'])
+
+        # Process pdf URL
+        if report_data.get('pdf_upload'):
+            report_link = get_pdf_url(report_data['pdf_upload'])
+
+        email_data = DebEbookDownloadDao.prepare_report_email(username, email, report_name, report_image, report_link)
+
+        mailer = MailerService()
+
+        mail_response = mailer.send_mail_from_mailer_service(
+            subject=email_data["subject"],
+            html_content=email_data["html_content"],
+            text_content=email_data["text_content"],
+            from_email=email_data["from_email"],
+            to=email_data["to"],
+            attachment=email_data["attachment"],
+        )
+        if not mail_response:
+            return False, "Failed to send email."
+        
+        return True, "Report email sent successfully."
+
+    @staticmethod
+    def prepare_report_email(username=None, email=None, report_name=None, report_image=None, report_link=None) -> dict:
+        """
+        Prepares email payload for report.
+        """
+
+        context = {
+            "user_name": username,
+            "report_name": report_name,
+            "report_link": report_link,
+            "report_image": report_image,
+            "subject": "Your Report Is Ready to Download"
+        }
+
+        html_content = render_to_string("deb/report_download.html", context)
+
+        text_content = (
+            f"Hello {context['user_name']},\n\n"
+            f"Your report '{report_name}' is ready.\n"
+            f"Download it here: {report_link}\n\n"
+            f"If you didn’t request this, please ignore this email."
+        )
+
+        return {
+            "subject": context["subject"],
+            "from_email": settings.SERVER_EMAIL,
+            "to": [email],
+            "html_content": html_content,
+            "text_content": text_content,
+            "attachment": {
+                "link": report_link,
+                "name": f"{report_name}.pdf"
+            }
+        }
+    
+    
+            
+      
