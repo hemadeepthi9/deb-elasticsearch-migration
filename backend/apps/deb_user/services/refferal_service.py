@@ -12,7 +12,6 @@ from backend.apps.deb_user.models.deb_suscription_model import DebSubscription
 from backend.apps.deb_user.models.deb_user_refferal_model import DebUserRefferal
 from backend.apps.deb_user.utils.email_referral_email import prepare_deb_referral_email
 from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
-
 logger = logging.getLogger(__name__)
 
 
@@ -141,7 +140,7 @@ def process_referrals(referral_email, referred_emails):
 
     if not final_emails:
         return {
-            "success": True,
+            "success": False,
             "message": "All referred users are already subscribed",
             "created": 0,
             "updated": 0,
