@@ -1,59 +1,7 @@
 from django.conf import settings
 from django.template import Template, Context
 
-
-def prepare_deb_referral_email(
-    emails,
-    template_context: dict = None,
-) -> dict:
-    """
-    Prepares The Daily Education Brief referral email content
-    for multiple recipients using BCC.
-
-    Args:
-        emails (list | dict): List or dict of recipient emails.
-        template_context (dict, optional): Context for template overrides.
-
-    Returns:
-        dict: Email payload for mailer service.
-    """
-
-    if template_context is None:
-        template_context = {}
-
-    # Accept dict or list
-    if isinstance(emails, dict):
-        recipient_list = list(emails.values())
-    else:
-        recipient_list = list(emails)
-
-    referrer_name = template_context.get("referrer_name", "Someone you know")
-
-    subject = template_context.get(
-        "subject",
-        "You’ve been invited to The Daily Education Brief",
-    )
-
-    from_email = template_context.get(
-        "from_email",
-        settings.SERVER_EMAIL,
-    )
-
-    # IMPORTANT:
-    # Put one safe email in TO (required by many mail providers)
-    to = recipient_list
-
-    # All actual recipients go in BCC
-    # bcc = recipient_list
-
-    text_content = (
-        f"{referrer_name} thought you might find The Daily Education Brief useful.\n\n"
-        "A curated daily update for educationists covering policy, research, "
-        "expert opinions, and relevant opportunities.\n\n"
-        "Explore and subscribe to stay informed."
-    )
-
-    default_html_template = """<!DOCTYPE html>
+DEFAULT_HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -267,26 +215,46 @@ def prepare_deb_referral_email(
 </body>
 </html>"""
 
+def prepare_deb_referral_email_base(template_context: dict = None) -> dict:
+    if template_context is None:
+        template_context = {}
+
+    referrer_name = template_context.get("referrer_name", "Someone you know")
+
+    subject = template_context.get(
+        "subject",
+        "You’ve been invited to The Daily Education Brief",
+    )
+
+    from_email = template_context.get(
+        "from_email",
+        settings.SERVER_EMAIL,
+    )
+
+    text_content = (
+        f"{referrer_name} thought you might find The Daily Education Brief useful.\n\n"
+        "A curated daily update for educationists covering policy, research, "
+        "expert opinions, and relevant opportunities.\n\n"
+        "Explore and subscribe to stay informed."
+    )
+
     html_template = Template(
-        template_context.get("html_content", default_html_template)
+        template_context.get("html_content", DEFAULT_HTML_TEMPLATE)
     )
 
     html_content = html_template.render(
         Context(
             {
                 "referrer_name": referrer_name,
-                "recipient_name": "there",  
+                "recipient_name": template_context.get("recipient_name", "there"),
             }
         )
     )
 
-    print(to)
-
     return {
         "subject": subject,
         "from_email": from_email,
-        "to": to,
-        "bcc": '',
+        "bcc": [],
         "text_content": text_content,
         "html_content": html_content,
         "is_deb_referral": True,
