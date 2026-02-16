@@ -41,10 +41,10 @@ def prepare_deb_referral_email(
 
     # IMPORTANT:
     # Put one safe email in TO (required by many mail providers)
-    to = [from_email]
+    to = recipient_list
 
     # All actual recipients go in BCC
-    bcc = recipient_list
+    # bcc = recipient_list
 
     text_content = (
         f"{referrer_name} thought you might find The Daily Education Brief useful.\n\n"
@@ -286,7 +286,7 @@ def prepare_deb_referral_email(
         "subject": subject,
         "from_email": from_email,
         "to": to,
-        "bcc": bcc,
+        "bcc": '',
         "text_content": text_content,
         "html_content": html_content,
         "is_deb_referral": True,

@@ -101,6 +101,13 @@ class LoginOTPRequestController(APIView):
 
     def post(self, request, version):
         email = request.data.get("email")
+
+        try:
+            validate_email(email)
+            
+        except Exception as e:
+            return ErrorResponse(str(e), status=status.HTTP_400_BAD_REQUEST)
+
         
         account_service = AccountService(email)
 
