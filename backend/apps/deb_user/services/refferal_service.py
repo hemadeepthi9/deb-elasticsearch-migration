@@ -12,6 +12,7 @@ from backend.apps.deb_user.models.deb_suscription_model import DebSubscription
 from backend.apps.deb_user.models.deb_user_refferal_model import DebUserRefferal
 from backend.apps.deb_user.utils.email_referral_email import prepare_deb_referral_email_base
 from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
+from backend.apps.deb_user.services.email_validate_service import EmailValidationService
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,15 @@ def process_referrals(referral_email, referred_emails):
     referral_email = referral_email.lower().strip()
     logger.info(f"[REFERRAL] Processing referrals for {referral_email}")
 
-    
+    if EmailValidationService.is_blocked_email(referral_email):
+     logger.warning(f"[REFERRAL] Referrer email is blocked: {referral_email}")
+     return {
+        "success": False,
+        "message": "Your email is deactivated. Referral is not allowed.",
+        "created": 0,
+        "updated": 0,
+        "count": 0,
+     }
     # Validate referrer subscription
     
     subscription = (
