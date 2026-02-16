@@ -13,7 +13,7 @@ Configuration:
 
 from django.utils import timezone
 import os
-from django.db.models import F, Q
+from django.db.models import F, Q, Count
 
 from backend.apps.mainsite.models.article_model import NewsletterScheduleItem
 from backend.apps.mainsite.models.job_opening_model import DEBJobOpening
@@ -288,30 +288,24 @@ class DebLocationDao:
 
 
     def get_popular_location_data():
-        print('---6')
-        popular_location = CUSPopularCities.objects.filter(status=1).annotate(
-            loc_string=F("location__loc_string"),
-            location_string=Concat(
-                F("location__loc_string"),
-                Value(","),
-                F("location__country__name"),
-            ),
-            state_name=F("state__name"),
-            city_name=F("city__name"),
-        ).values(
-            "id",
-            "location_id",
-            "city_id",
-            "city_name",
-            "loc_string",
-            "location_string",
-            "state_id",
-            "state_name",
-        ).order_by("weight")
 
-        print('---7')
+        popular_locations = (
+        DEBJobOpening.objects
+        .filter(
+            status=1,
+            application_link__isnull=False
+        )
+        .values('location_id')
+        .annotate(
+            location_string=F('location__loc_string'),
+            city_id=F('location__city__id'),
+            city_name=F('location__city__name'),
+            loc_count=Count('location_id')
+        )
+        .order_by('-loc_count')[:3]
+    )
 
-        return popular_location
+        return popular_locations
 
 
     @staticmethod
