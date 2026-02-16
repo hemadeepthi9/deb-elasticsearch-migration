@@ -19,4 +19,8 @@ def add_blocked_email(sender, instance, created, **kwargs):
 
 @receiver(post_delete, sender=DebBlockedEmail)
 def delete_blocked_email(sender, instance, **kwargs):
+    
+    print(f"[Signal] Blocked email deleted: {instance.email}")
+    
+    
     remove_email_from_redis(instance.email)
