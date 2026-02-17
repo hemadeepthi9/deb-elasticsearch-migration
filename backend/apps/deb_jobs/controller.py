@@ -108,20 +108,25 @@ class DebLocationSearchAPI(APIView):
 
     def get(self, request, version, format=None):
         q=request.query_params.get("q")
-        states=request.query_params.get("states")
-        page_size=int(request.query_params.get("page_size", 30))
-        page_number=int(request.query_params.get("page_number", 1))
-        city_limit=request.query_params.get("city_limit")
-        state_limit=request.query_params.get("state_limit")
-        current_location=request.query_params.get("current_location")
 
         try:
-            data = DebLocationDao.get_location_data(q=q, states=states, page_size=page_size, page_number=page_number, city_limit=city_limit, state_limit=state_limit, current_location=current_location)
+            # data = DebLocationDao.get_location_data(q=q)
 
-            return SuccessResponse(data, status=status.HTTP_200_OK)
+            response = {
+                "popular_cities": None,
+                "locations": None,
+                    }
+            
+            if not q:
+                response["popular_cities"] = DebLocationDao.get_popular_location_data()
+            
+            else:
+                response["locations"] = DebLocationDao.get_searched_location_data(q)
+
+            return SuccessResponse(response, status=status.HTTP_200_OK)
  
         except Exception as e:
-            # print(e)
+            print(e)
             return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
  
          
