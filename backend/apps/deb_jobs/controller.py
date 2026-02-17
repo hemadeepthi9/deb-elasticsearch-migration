@@ -42,7 +42,7 @@ class DebJobListingAPI(APIView):
 
         page_size = 10
 
-        jobs_data = DebJobsDao.get_all_jobs(company_id=company_id, role_id=role_id, search=search, job_types=job_types, location_id=location_id)
+        jobs_data, location_filter = DebJobsDao.get_all_jobs(company_id=company_id, role_id=role_id, search=search, job_types=job_types, location_id=location_id)
         # print(len(jobs_data))
 
         pagination_helper = PaginationHelper(request=request)
@@ -62,6 +62,10 @@ class DebJobListingAPI(APIView):
             "pagination": pagination,
             "jobs_data": paginated_jobs,
         }
+        
+        if location_filter:
+            response["location_filter"] = location_filter
+
  
         return SuccessResponse(response, status=status.HTTP_200_OK)
     
@@ -110,7 +114,6 @@ class DebLocationSearchAPI(APIView):
         q=request.query_params.get("q")
 
         try:
-            # data = DebLocationDao.get_location_data(q=q)
 
             response = {
                 "popular_cities": None,
@@ -126,7 +129,7 @@ class DebLocationSearchAPI(APIView):
             return SuccessResponse(response, status=status.HTTP_200_OK)
  
         except Exception as e:
-            print(e)
+            # print(e)
             return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
  
          

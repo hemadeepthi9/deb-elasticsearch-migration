@@ -97,6 +97,8 @@ class DebJobsDao:
         # """
         # if USE_DB_UTILITY:
         #     return _deb_db_utility.has_reports()
+
+        location_filter = None
         
         # Django ORM Mode
         qs = DEBJobOpening.objects.filter(
@@ -121,6 +123,10 @@ class DebJobsDao:
 
         if location_id:
             qs = qs.filter(location_id=location_id)
+            location_filter = Location.objects.filter(
+                id=location_id
+            ).values_list('loc_string', flat=True).first()
+            
         
 
         qs = qs.annotate(job_type_display=DebJobsDao._get_job_type_case(),
@@ -146,7 +152,7 @@ class DebJobsDao:
             if job.get('company_logo'):
                 job['company_logo'] = get_image_url(job['company_logo'])
        
-        return jobs
+        return jobs, location_filter
         
 
     
@@ -300,37 +306,3 @@ class DebLocationDao:
     )
 
         return list(locations)
-
-    #     locations = (
-    #     DEBJobOpening.objects
-    #     .filter(
-    #         status=1,
-    #         application_link__isnull=False
-    #     )
-    #     .values('location_id', 'location__city__name', 'location__state__name')
-         
-    # )
-
-        # return locations
-
-
-    @staticmethod
-    def get_location_data(q=None):
-
-        """
-        DAO function to fetch location data.
-        Controller should handle query params and pass them here.
-        """
-        response = {
-        "popular_cities": None,
-        "locations": None,
-            }
-        
-        if not q:
-            response["popular_cities"] = DebLocationDao.get_popular_location_data()
-            return response
-        
-        response["locations"] = DebLocationDao.get_searched_location_data(q)
-
-        return response
-        
