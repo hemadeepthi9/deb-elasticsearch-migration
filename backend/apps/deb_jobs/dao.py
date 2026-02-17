@@ -21,7 +21,7 @@ from backend.apps.deb.constants import DEB_TYPE_DICT, get_image_url
 from django.db.models import Case, When, Value, CharField, IntegerField
 import re
 from backend.apps.mainsite.models.job_opening_model import Countries, States, Cities, CUSPopularCities, Location
-from django.db.models.functions import Concat
+from django.db.models.functions import Concat, Replace
 
 # Check environment variable
 USE_DB_UTILITY = os.getenv("USE_DB_UTILITY", "false").lower() == "true"
@@ -62,16 +62,21 @@ class DebJobsDao:
                 status=True,
                 application_link__isnull=False
             )
-            .annotate(job_type_display=DebJobsDao._get_job_type_case())
+            .annotate(job_type_display=DebJobsDao._get_job_type_case(),
+                      loc_string=Replace(
+            F('location__loc_string'),
+            Value(','),
+            Value(', ')
+        ))
             .values(
                 'id',
                 'company_id',
                 'application_link',
                 'job_type_display',
+                'loc_string',
                 company_name=F('company__name'),
                 company_logo=F('company__logo'),
-                job_title=F('job_profile__title'),
-                loc_string=F('location__loc_string')
+                job_title=F('job_profile__title')            
                 
             )
             .order_by(F('weight').asc(nulls_last=True),'-updated_at')
@@ -118,16 +123,21 @@ class DebJobsDao:
             qs = qs.filter(location_id=location_id)
         
 
-        qs = qs.annotate(job_type_display=DebJobsDao._get_job_type_case()
+        qs = qs.annotate(job_type_display=DebJobsDao._get_job_type_case(),
+                         loc_string=Replace(
+            F('location__loc_string'),
+            Value(','),
+            Value(', ')
+        )
             ).values(
             'id',
             'company_id',
             'application_link',
             'job_type_display',
+            'loc_string',
             company_name=F('company__name'),
             company_logo=F('company__logo'),
-            job_title=F('job_profile__title'),
-            loc_string=F('location__loc_string')                
+            job_title=F('job_profile__title')              
         ).order_by('-updated_at')
 
         jobs = list(qs)

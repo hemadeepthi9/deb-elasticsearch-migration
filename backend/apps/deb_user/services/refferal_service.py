@@ -10,31 +10,46 @@ from django.core.exceptions import ValidationError
 from backend.apps.deb_user.validators.email_validator import validate_email
 from backend.apps.deb_user.models.deb_suscription_model import DebSubscription
 from backend.apps.deb_user.models.deb_user_refferal_model import DebUserRefferal
-from backend.apps.deb_user.utils.email_referral_email import prepare_deb_referral_email
+from backend.apps.deb_user.utils.email_referral_email import prepare_deb_referral_email_base
 from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
-logger = logging.getLogger(__name__)
+from backend.apps.deb_user.services.email_validate_service import EmailValidationService
 
+logger = logging.getLogger(__name__)
 
 
 @transaction.atomic
 def process_referrals(referral_email, referred_emails):
     now = timezone.now()
+
+    MAX_PER_REQUEST = settings.REFERRAL_MAX_EMAILS_PER_REQUEST
+    DAILY_LIMIT = settings.REFERRAL_DAILY_LIMIT
+    RECENT_BLOCK_DAYS = settings.REFERRAL_RECENT_DAYS_BLOCK
+
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    recent_block_date = now - timedelta(
-        days=settings.REFERRAL_RECENT_DAYS_BLOCK
-    )
+    recent_block_date = now - timedelta(days=RECENT_BLOCK_DAYS)
 
     referral_email = referral_email.lower().strip()
     logger.info(f"[REFERRAL] Processing referrals for {referral_email}")
 
-    # Validate referrer subscription & fetch referrer name
-    subscription = DebSubscription.objects.filter(
-        user_email=referral_email,
-        subscription_status=1,
-    ).only("subscriber_name").first()
+    if EmailValidationService.is_blocked_email(referral_email):
+     logger.warning(f"[REFERRAL] Referrer email is blocked: {referral_email}")
+     return {
+        "success": False,
+        "message": "Your email is deactivated. Referral is not allowed.",
+        "created": 0,
+        "updated": 0,
+        "count": 0,
+     }
+    # Validate referrer subscription
+    
+    subscription = (
+        DebSubscription.objects
+        .filter(user_email=referral_email, subscription_status=1)
+        .only("subscriber_name")
+        .first()
+    )
 
     if not subscription:
-        logger.warning(f"[REFERRAL] Referrer not subscribed: {referral_email}")
         return {
             "success": False,
             "message": "Referrer is not subscribed",
@@ -43,26 +58,30 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    referrer_name = subscription.subscriber_name.strip()
+    referrer_name = (subscription.subscriber_name or "").strip()
 
-    # Validate referred emails
+    
+    # Clean + validate emails
+    
     clean_emails = []
     seen = set()
 
-    for email in referred_emails:
-        if len(clean_emails) >= settings.REFERRAL_MAX_EMAILS_PER_REQUEST:
+    for raw_email in referred_emails:
+        if len(clean_emails) >= MAX_PER_REQUEST:
             break
 
-        email = email.lower().strip()
+        email = raw_email.lower().strip()
         if email in seen:
             continue
 
         try:
             validate_email(email)
-            clean_emails.append(email)
-            seen.add(email)
         except ValidationError:
             logger.warning(f"[REFERRAL] Invalid email skipped: {email}")
+            continue
+
+        seen.add(email)
+        clean_emails.append(email)
 
     if not clean_emails:
         return {
@@ -73,16 +92,35 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    # Daily referral limit check
-    today_count = DebUserRefferal.objects.filter(
-        referral_email=referral_email,
-        created_at__gte=today_start,
-    ).count()
-
-    remaining_slots = max(
-        0,
-        settings.REFERRAL_DAILY_LIMIT - today_count
+   
+    # daily count + existing + recent
+    
+    all_refs = (
+        DebUserRefferal.objects
+        .filter(referral_email=referral_email)
+        .values_list("id", "referred_email", "created_at")
     )
+
+    existing_map = {}
+    recent_referrals = set()
+    today_count = 0
+
+    clean_email_set = set(clean_emails)
+
+    for ref_id, email, created_at in all_refs:
+
+        # Daily referral count
+        if created_at >= today_start:
+            today_count += 1
+
+        # Only process emails from current request
+        if email in clean_email_set:
+            existing_map[email] = ref_id
+
+            if created_at >= recent_block_date:
+                recent_referrals.add(email)
+
+    remaining_slots = max(0, DAILY_LIMIT - today_count)
 
     if remaining_slots == 0:
         return {
@@ -93,28 +131,10 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    # Fetch existing referrals
-    existing_refs = list(
-        DebUserRefferal.objects.filter(
-            referral_email=referral_email,
-            referred_email__in=clean_emails,
-        ).values("id", "referred_email", "created_at")
-    )
+    # Apply daily limit
+    clean_emails = clean_emails[:remaining_slots]
 
-    existing_map = {}
-    recent_referrals = set()
-
-    for ref in existing_refs:
-        email = ref["referred_email"]
-        existing_map[email] = ref["id"]
-
-        if ref["created_at"] >= recent_block_date:
-            recent_referrals.add(email)
-
-    eligible_emails = [
-        email for email in clean_emails
-        if email not in recent_referrals
-    ]
+    eligible_emails = list(set(clean_emails) - recent_referrals)
 
     if not eligible_emails:
         return {
@@ -125,18 +145,16 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    # Filter already subscribed users
+   
+    # Remove already subscribed users
+    
     subscribed_emails = set(
-        DebSubscription.objects.filter(
-            user_email__in=eligible_emails,
-            subscription_status=1,
-        ).values_list("user_email", flat=True)
+        DebSubscription.objects
+        .filter(user_email__in=eligible_emails, subscription_status=1)
+        .values_list("user_email", flat=True)
     )
 
-    final_emails = [
-        email for email in eligible_emails
-        if email not in subscribed_emails
-    ]
+    final_emails = list(set(eligible_emails) - subscribed_emails)
 
     if not final_emails:
         return {
@@ -147,7 +165,9 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
+    
     # Split update vs create
+    
     to_update_ids = [
         existing_map[email]
         for email in final_emails
@@ -168,32 +188,47 @@ def process_referrals(referral_email, referred_emails):
         if email not in existing_map
     ]
 
+    
     # Bulk DB operations
+    
     if to_update_ids:
-        DebUserRefferal.objects.filter(
-            id__in=to_update_ids
-        ).update(
-            refer_count=F("refer_count") + 1,
-            is_invitation_sent=True,
-            updated_at=now,
-            updated_by=1,
+        (
+            DebUserRefferal.objects
+            .filter(id__in=to_update_ids)
+            .update(
+                refer_count=F("refer_count") + 1,
+                is_invitation_sent=True,
+                updated_at=now,
+                updated_by=1,
+            )
         )
 
     if to_create:
-        DebUserRefferal.objects.bulk_create(to_create)
+        DebUserRefferal.objects.bulk_create(
+            to_create,
+            ignore_conflicts=True,
+        )
 
     
-    email_data = prepare_deb_referral_email(
-        emails=final_emails,   
-        template_context={
-            "referrer_name": referrer_name,
-        },
+    # Send emails AFTER commit
+   
+    base_email_data = prepare_deb_referral_email_base(
+        template_context={"referrer_name": referrer_name}
     )
-    send_email_task(email_data)
+
+    def send_referral_emails():
+        for email in final_emails:
+            email_data = {
+                **base_email_data,
+                "to": [email],
+            }
+            send_email_task(email_data)
+
+    transaction.on_commit(send_referral_emails)
 
     return {
         "success": True,
-        "message": "Referrals processed and emails sent successfully",
+        "message": "Referrals processed and emails queued successfully",
         "created": len(to_create),
         "updated": len(to_update_ids),
         "count": len(final_emails),

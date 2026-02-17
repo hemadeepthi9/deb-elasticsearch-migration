@@ -1,6 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework import status
 
+
 from backend.apps.deb_user.services.otp_redis_service import EmailOTPRedisService
 from backend.apps.deb_user.services.email_auth_service import EmailAuthService
 from backend.apps.deb_user.validators.email_validator import validate_email
@@ -14,6 +15,7 @@ from backend.helper.custom_permission import ApiKeyPermission
 from backend.apps.deb_user.tasks.email_thread_tasks import send_email_task
 from backend.helper.response import SuccessResponse, ErrorResponse
 from backend.apps.deb_user.utils.prepare_deb_subscription_email import prepare_deb_subscription_email
+from backend.apps.deb_user.services.email_validate_service import EmailValidationService
 
 
 
@@ -101,6 +103,12 @@ class LoginOTPRequestController(APIView):
 
     def post(self, request, version):
         email = request.data.get("email")
+
+        if EmailValidationService.is_blocked_email(email):
+            return ErrorResponse(
+                {"message": "Invalid email. Not allowed."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         
         account_service = AccountService(email)
 

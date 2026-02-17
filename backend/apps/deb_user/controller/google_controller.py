@@ -114,6 +114,7 @@ class Google_Signup_login_Controller(APIView):
 
         response = SuccessResponse(
             {
+                
                 "status": "success",
                 "message": message,
                 "email": email,
