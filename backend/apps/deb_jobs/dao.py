@@ -275,8 +275,6 @@ class DebLocationDao:
         .values('location_id')
         .annotate(
             location_string=F('location__loc_string'),
-            city_id=F('location__city__id'),
-            city_name=F('location__city__name'),
             loc_count=Count('location_id')
         )
         .order_by('-loc_count')[:3]
