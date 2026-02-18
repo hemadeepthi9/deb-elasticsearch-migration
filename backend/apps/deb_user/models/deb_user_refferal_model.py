@@ -19,14 +19,13 @@ class DebUserRefferal(models.Model):
         db_table = "deb_user_refferal"
         indexes = [
             models.Index(
-                fields=["referral_email", "created_at"],
-                name="idx_referral_created_at"
+                fields=["referral_email", "updated_at"],
+                name="idx_referral_updated_at",
             ),
-           
         ]
         constraints = [
             models.UniqueConstraint(
                 fields=["referral_email", "referred_email"],
-                name="uq_referral_referred"
-            )
+                name="uq_referral_referred",
+            ),
         ]

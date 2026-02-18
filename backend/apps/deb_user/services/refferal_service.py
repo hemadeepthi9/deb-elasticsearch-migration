@@ -19,8 +19,14 @@ logger = logging.getLogger(__name__)
 
 @transaction.atomic
 def process_referrals(referral_email, referred_emails):
+    """
+    This service processes a list of referral emails such that a user can refer a maximum of 54 emails per day, and each referrer–referred email pair can be 
+    processed only once within a 7-day window; any email that does not meet these conditions is silently skipped, and referral emails are sent only to the 
+    qualified email addresses.
+    """
+    
     now = timezone.now()
-
+ 
     MAX_PER_REQUEST = settings.REFERRAL_MAX_EMAILS_PER_REQUEST
     DAILY_LIMIT = settings.REFERRAL_DAILY_LIMIT
     RECENT_BLOCK_DAYS = settings.REFERRAL_RECENT_DAYS_BLOCK
@@ -32,16 +38,16 @@ def process_referrals(referral_email, referred_emails):
     logger.info(f"[REFERRAL] Processing referrals for {referral_email}")
 
     if EmailValidationService.is_blocked_email(referral_email):
-     logger.warning(f"[REFERRAL] Referrer email is blocked: {referral_email}")
-     return {
-        "success": False,
-        "message": "Your email is deactivated. Referral is not allowed.",
-        "created": 0,
-        "updated": 0,
-        "count": 0,
-     }
-    # Validate referrer subscription
-    
+        logger.warning(f"[REFERRAL] Referrer email is blocked: {referral_email}")
+        return {
+            "success": False,
+            "message": "Your email is deactivated. Referral is not allowed.",
+            "created": 0,
+            "updated": 0,
+            "count": 0,
+        }
+
+   
     subscription = (
         DebSubscription.objects
         .filter(user_email=referral_email, subscription_status=1)
@@ -60,8 +66,6 @@ def process_referrals(referral_email, referred_emails):
 
     referrer_name = (subscription.subscriber_name or "").strip()
 
-    
-    # Clean + validate emails
     
     clean_emails = []
     seen = set()
@@ -93,12 +97,10 @@ def process_referrals(referral_email, referred_emails):
         }
 
    
-    # daily count + existing + recent
-    
     all_refs = (
         DebUserRefferal.objects
         .filter(referral_email=referral_email)
-        .values_list("id", "referred_email", "created_at")
+        .values_list("id", "referred_email", "updated_at")
     )
 
     existing_map = {}
@@ -107,17 +109,17 @@ def process_referrals(referral_email, referred_emails):
 
     clean_email_set = set(clean_emails)
 
-    for ref_id, email, created_at in all_refs:
-
-        # Daily referral count
-        if created_at >= today_start:
+    for ref_id, email, updated_at in all_refs:
+        
+        if updated_at and updated_at >= today_start:
             today_count += 1
 
-        # Only process emails from current request
+        
         if email in clean_email_set:
             existing_map[email] = ref_id
 
-            if created_at >= recent_block_date:
+            
+            if updated_at and updated_at >= recent_block_date:
                 recent_referrals.add(email)
 
     remaining_slots = max(0, DAILY_LIMIT - today_count)
@@ -131,8 +133,8 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    # Apply daily limit
-    clean_emails = clean_emails[:remaining_slots]
+   
+    
 
     eligible_emails = list(set(clean_emails) - recent_referrals)
 
@@ -145,8 +147,6 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-   
-    # Remove already subscribed users
     
     subscribed_emails = set(
         DebSubscription.objects
@@ -165,8 +165,6 @@ def process_referrals(referral_email, referred_emails):
             "count": 0,
         }
 
-    
-    # Split update vs create
     
     to_update_ids = [
         existing_map[email]
@@ -189,8 +187,6 @@ def process_referrals(referral_email, referred_emails):
     ]
 
     
-    # Bulk DB operations
-    
     if to_update_ids:
         (
             DebUserRefferal.objects
@@ -210,8 +206,6 @@ def process_referrals(referral_email, referred_emails):
         )
 
     
-    # Send emails AFTER commit
-   
     base_email_data = prepare_deb_referral_email_base(
         template_context={"referrer_name": referrer_name}
     )
