@@ -93,7 +93,8 @@ class SignupOTPRequestController(APIView):
         return SuccessResponse(
             {
                 "status": "success",
-                "message": "OTP sent successfully for signup"
+                "message": "OTP sent successfully for signup",
+                "otp" : result
             },
             status=status.HTTP_200_OK
         )
@@ -153,7 +154,8 @@ class LoginOTPRequestController(APIView):
         return SuccessResponse(
             {
                 "status": "success",
-                "message": "OTP sent successfully for login"
+                "message": "OTP sent successfully for login",
+                "otp" : result
             },
             status=status.HTTP_200_OK
         )
@@ -231,7 +233,7 @@ class EmailLoginController(APIView):
     def post(self, request, version):
         email = request.data.get("email")
         otp = request.data.get("otp")
-        
+
         email = email.strip().lower()
 
         otp_service = OTPService(email)

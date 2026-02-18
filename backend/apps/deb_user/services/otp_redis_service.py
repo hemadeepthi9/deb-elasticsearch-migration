@@ -1,8 +1,7 @@
 import secrets
-import logging
+
 from django.core.cache import cache
 
-logger = logging.getLogger(__name__)
 
 class EmailOTPRedisService:
 
@@ -36,12 +35,7 @@ class EmailOTPRedisService:
             otp,
             timeout=self.OTP_TTL
         )
-        logger.info(
-            "OTP generated | email=%s | otp=%s | ttl=%s",
-            self.email,
-            otp,
-            self.OTP_TTL
-        )
+        
         return True, otp
 
     def get_otp(self):
