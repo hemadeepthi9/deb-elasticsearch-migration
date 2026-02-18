@@ -64,6 +64,8 @@ class ManageSubscriptionController(APIView):
         email = request.data.get("email")
         full_name = request.data.get("full_name")
         subscribe_flag = request.data.get("subscribe")
+        
+        email = email.strip().lower()
 
         if not email:
             return ErrorResponse(

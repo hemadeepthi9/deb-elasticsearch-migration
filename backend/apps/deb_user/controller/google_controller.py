@@ -61,6 +61,7 @@ class Google_Signup_login_Controller(APIView):
                 )
 
             email = idinfo["email"]
+            email = email.strip().lower()
 
             full_name = (
                 idinfo.get("name")
@@ -169,6 +170,8 @@ class GoogleLoginController(APIView):
                 )
 
             email = idinfo.get("email")
+            email = email.strip().lower()
+
             full_name_google = (
                 idinfo.get("name")
                 or f"{idinfo.get('given_name', '')} {idinfo.get('family_name', '')}".strip()

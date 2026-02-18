@@ -28,6 +28,8 @@ class SignupOTPRequestController(APIView):
         device_type = request.data.get("device_type")
         source_url = request.data.get("source_url")
 
+        email = email.strip().lower()
+
         try:
             validate_email(email)
             validate_name(full_name)
@@ -103,6 +105,8 @@ class LoginOTPRequestController(APIView):
 
     def post(self, request, version):
         email = request.data.get("email")
+        
+        email = email.strip().lower()
 
         if EmailValidationService.is_blocked_email(email):
             return ErrorResponse(
@@ -162,6 +166,8 @@ class EmailSignupController(APIView):
         email = request.data.get("email")
         otp = request.data.get("otp")
         subscribe = request.data.get("subscribe", False)
+         
+        email = email.strip().lower()
 
         try:
             validate_email(email)
@@ -225,6 +231,8 @@ class EmailLoginController(APIView):
     def post(self, request, version):
         email = request.data.get("email")
         otp = request.data.get("otp")
+        
+        email = email.strip().lower()
 
         otp_service = OTPService(email)
         if not otp_service.verify(otp):
