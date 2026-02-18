@@ -84,7 +84,7 @@ class ManageSubscriptionController(APIView):
 
         subscription_service = SubscriptionService(email)
 
-        # SUBSCRIBE 
+        
         if subscribe_flag:
             if not full_name:
                 return ErrorResponse(
@@ -99,7 +99,7 @@ class ManageSubscriptionController(APIView):
 
             result = subscription_service.subscribe(full_name)
 
-            # Already subscribed
+           
             if result["exist"]:
                 return SuccessResponse(
                     {
@@ -110,7 +110,7 @@ class ManageSubscriptionController(APIView):
                     status=status.HTTP_200_OK
                 )
 
-            # Reactivated
+           
             if result.get("reactivated", False):
                 email_data = prepare_deb_subscription_email(
                     email=email,
@@ -130,7 +130,6 @@ class ManageSubscriptionController(APIView):
                     status=status.HTTP_200_OK
                 )
 
-            
             email_data = prepare_deb_subscription_email(
                 email=email,
                 template_context={
@@ -149,7 +148,8 @@ class ManageSubscriptionController(APIView):
                 status=status.HTTP_201_CREATED
             )
 
-        #  UNSUBSCRIBE
+        
+        """
         else:
             result = subscription_service.unsubscribe()
 
@@ -169,5 +169,13 @@ class ManageSubscriptionController(APIView):
                 },
                 status=status.HTTP_200_OK
             )
+        """
+
+        # If unsubscribe is disabled
+        return ErrorResponse(
+            "Unsubscribe functionality is currently disabled",
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
 
 
