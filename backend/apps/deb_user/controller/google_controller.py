@@ -169,6 +169,10 @@ class GoogleLoginController(APIView):
                 )
 
             email = idinfo.get("email")
+            full_name_google = (
+                idinfo.get("name")
+                or f"{idinfo.get('given_name', '')} {idinfo.get('family_name', '')}".strip()
+            )
 
         except Exception:
             return ErrorResponse(
@@ -187,6 +191,8 @@ class GoogleLoginController(APIView):
             "new_user": True,
             "message": "Account does not exist. Please provide organization and complete signup.",
             "user_email": email,
+            "user_full_name": full_name_google
+
         },
         status=status.HTTP_200_OK
     )
