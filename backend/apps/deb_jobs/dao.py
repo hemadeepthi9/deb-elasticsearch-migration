@@ -274,7 +274,7 @@ class DebLocationDao:
         )
         .values('location_id')
         .annotate(
-            location_string=F('location__loc_string'),
+            location_string=Replace(F('location__loc_string'),Value(','),Value(', ')),
             loc_count=Count('location_id')
         )
         .order_by('-loc_count')[:3]
@@ -295,7 +295,7 @@ class DebLocationDao:
         )
         .values(
             "location_id",
-            location_string=F("location__loc_string"),
+            location_string=Replace(F('location__loc_string'),Value(','),Value(', ')),
             state_name=F("location__state__name"),
             city_name=F("location__city__name")
         )
