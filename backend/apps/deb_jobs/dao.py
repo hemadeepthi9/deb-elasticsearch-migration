@@ -173,8 +173,6 @@ class DebJobsDao:
     @staticmethod
     def get_search_suggestions(query: str):
 
-        query = re.sub(r'[^a-zA-Z0-9\s]', '', query).strip()
-
         if len(query) < 3:
             return {"companies": [], "roles": []}
 
