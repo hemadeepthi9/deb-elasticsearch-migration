@@ -5,19 +5,14 @@ This module contains the API views for the DEB (Daily Education Brief) app.
 All APIs use Redis caching for improved performance.
 """
 
-from rest_framework import status
-from rest_framework.views import APIView
+from rest_framework import status # type: ignore
+from rest_framework.views import APIView # type: ignore
 
 from backend.helper.custom_permission import ApiKeyPermission
 from backend.helper.response import SuccessResponse
 from backend.helper.pagination_helper import PaginationHelper
 
-from backend.apps.mainsite.models.job_opening_model import DEBJobOpening
-from django.db.models import F
-from django.db.models import Case, When, Value, CharField
-
-from backend.apps.deb.services.deb_redis_cache_service import DebRedisCacheService
-from backend.apps.deb_jobs.dao import DebJobsDao, DebLocationDao
+from backend.apps.deb_jobs.elastic_dao import ElasticDebJobsDao, ElasticDebLocationDao
 
 class DebJobListingAPI(APIView):
     """API for listing DEB Jobs with pagination support and Redis caching."""
@@ -42,8 +37,13 @@ class DebJobListingAPI(APIView):
 
         page_size = 10
 
-        jobs_data, location_filter = DebJobsDao.get_all_jobs(company_id=company_id, role_id=role_id, search=search, job_types=job_types, location_id=location_id)
-        # print(len(jobs_data))
+        jobs_data, location_filter = ElasticDebJobsDao.get_all_jobs(
+            company_id=company_id, 
+            role_id=role_id, 
+            search=search, 
+            job_types=job_types, 
+            location_id=location_id
+        )
 
         pagination_helper = PaginationHelper(request=request)
 
@@ -65,7 +65,6 @@ class DebJobListingAPI(APIView):
         
         if location_filter:
             response["location_filter"] = location_filter
-
  
         return SuccessResponse(response, status=status.HTTP_200_OK)
     
@@ -81,7 +80,7 @@ class DebJobSearchAPI(APIView):
         print(query)
 
         try:
-            data = DebJobsDao.get_search_suggestions(query)
+            data = ElasticDebJobsDao.get_search_suggestions(query)
 
             return SuccessResponse(data, status=status.HTTP_200_OK)
  
@@ -97,7 +96,7 @@ class DebJobFilterAPI(APIView):
     def get(self, request, version, format=None):
 
         try:
-            data = DebJobsDao.get_job_filters()
+            data = ElasticDebJobsDao.get_job_filters()
 
             return SuccessResponse(data, status=status.HTTP_200_OK)
  
@@ -121,15 +120,14 @@ class DebLocationSearchAPI(APIView):
                     }
             
             if not q:
-                response["popular_cities"] = DebLocationDao.get_popular_location_data()
+                response["popular_cities"] = ElasticDebLocationDao.get_popular_location_data()
             
             else:
-                response["locations"] = DebLocationDao.get_searched_location_data(q)
+                response["locations"] = ElasticDebLocationDao.get_searched_location_data(q)
 
             return SuccessResponse(response, status=status.HTTP_200_OK)
  
         except Exception as e:
             # print(e)
             return SuccessResponse("Something went wrong. Please try again.", status=status.HTTP_400_BAD_REQUEST)
- 
-         
+

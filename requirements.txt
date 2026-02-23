@@ -55,3 +55,5 @@ requests-toolbelt==1.0.0
 django-debug-toolbar==4.3.0
 google-auth==2.48.0
 confluent-kafka==2.13.0
+elasticsearch==8.11.0
+elasticsearch-dsl==8.11.0
